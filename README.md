@@ -219,7 +219,7 @@ Beyond the KATs, the suite covers: index construction (one posting per keyword�
 
 ## Performance
 
-Search is fast because SSE lets the server do an ordinary index lookup: the work is proportional to the number of matching documents, not the size of the database. Exhibit 6 measures it live — 50 full searches, each covering token derivation, address probing, AES-GCM posting decryption and document fetch — and reports the per-search figure for your browser. On a modern laptop it lands in the low single-digit milliseconds.
+Search is fast because SSE lets the server do an ordinary index lookup: the work is proportional to the number of matching documents, not the size of the database. Exhibit 6 measures it live — 50 full searches, each covering token derivation, address probing, AES-GCM posting decryption and document fetch — and reports total elapsed time divided by 50, including updates to the page. The 14 keywords cycle in order, so the first eight occur four times and the remaining six occur three times. The lab does not time a plaintext index or measure relative overhead.
 
 The attacks are comparably cheap: the count attack is a table lookup, and the IKK annealing (8 restarts × 12,000 iterations, plus a greedy polish) resolves 14 tokens in tens of milliseconds. Being cheap to attack is the point.
 

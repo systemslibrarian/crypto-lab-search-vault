@@ -106,7 +106,7 @@ export function renderCompare(): HTMLElement {
             'tr',
             {},
             el('th', { scope: 'row', text: 'Overhead vs. a plaintext index' }),
-            el('td', {}, badge('ok', '✓', 'measured below'), ' — near-plaintext'),
+            el('td', {}, 'Unmeasured. The timer reports SSE latency only.'),
             el('td', {}, badge('info', 'ℹ', 'cited'), ' — commonly reported in the tens to hundreds of times'),
             el('td', {}, badge('info', 'ℹ', 'cited'), ' — commonly reported in the thousands of times and up'),
           ),
@@ -149,8 +149,8 @@ export function renderCompare(): HTMLElement {
           'info',
           '⏱',
           `${(total / runs).toFixed(2)} MS PER SEARCH`,
-          `${runs} real searches — token derivation, index probing, AES-GCM posting decryption and document fetch — in ${total.toFixed(0)} ms total, in this browser. ` +
-            'That is why SSE gets deployed: it is fast enough to be boring. Those 50 queries also just went into the server’s log.',
+          `${runs} real searches — token derivation, index probing, AES-GCM posting decryption and document fetch — in ${total.toFixed(0)} ms total, in this browser. The workload cycles through ${KEYWORDS.length} keywords in order. ` +
+            'The mean includes the in-page log updates. There is no plaintext timing for comparison. Those 50 queries also went into the server’s log.',
         ),
       );
     })();

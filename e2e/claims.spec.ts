@@ -555,6 +555,8 @@ test('exhibit 6: the per-search figure is the measured total over the measured r
   await expect(page.locator('#compare-measurement')).toContainText('MS PER SEARCH');
   const readout = await text(page.locator('#compare-measurement'));
 
+  expect(readout).toContain('cycles through 14 keywords');
+  expect(readout).toContain('no plaintext timing for comparison');
   const perSearch = Number(capture(readout, /([\d.]+) MS PER SEARCH/, 'per-search latency'));
   const runs = num(readout, /(\d+) real searches/, 'run count');
   const total = Number(capture(readout, /in ([\d.]+) ms total/, 'total elapsed'));
