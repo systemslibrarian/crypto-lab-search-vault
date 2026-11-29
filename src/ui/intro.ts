@@ -5,11 +5,11 @@ export function renderIntro(): HTMLElement {
   const glossary: Array<[string, string]> = [
     [
       'Searchable symmetric encryption (SSE)',
-      'A way to store encrypted files on a server you do not trust and still ask it "which files mention this word?" — without telling it the word.',
+      'A way to ask which encrypted files mention a word without sending that word in plaintext.',
     ],
     [
       'Keyword token',
-      'A 32-byte value the client computes from the keyword and its secret key. It looks like random noise. The server can use it to find matching files and can do nothing else with it.',
+      'A 32-byte value the client computes from the keyword and its secret key. The server uses it to find matching files and can recognize repeated tokens in this lesson.',
     ],
     [
       'Inverted index',
@@ -17,7 +17,7 @@ export function renderIntro(): HTMLElement {
     ],
     [
       'Access pattern',
-      'Which documents came back for a query. The server sees this because it has to hand those documents over — even though it never learns the keyword.',
+      'Which documents came back for a query. The server sees these results and can use their patterns to infer information about the keyword.',
     ],
     [
       'Leakage',
@@ -62,7 +62,7 @@ export function renderIntro(): HTMLElement {
       {},
       'Searchable encryption is the compromise that actually ships. You hand the server a scrambled lookup table, and when you ' +
         'want to search you send a 32-byte token instead of a word. The server finds the matching files and hands them back — ' +
-        'never learning the word you searched for, and never being able to read a file.',
+        'without receiving the plaintext keyword or file contents. Repeated tokens and matching document sets can still reveal information about the query.',
     ),
     el(
       'p',

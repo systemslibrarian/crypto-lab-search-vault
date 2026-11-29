@@ -12,6 +12,7 @@
  * consistently; these do not.
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 const TOTAL_DOCS = 24;
 const KEYWORD_COUNT = 14;
@@ -551,8 +552,21 @@ test('exhibit 6: the per-search figure is the measured total over the measured r
   );
   expect(before).toBe(0);
 
-  await page.locator('#compare-measure').click();
+  const button = page.locator('#compare-measure');
+  const start = await button.evaluate((node) => {
+    const control = node as HTMLButtonElement;
+    control.focus();
+    control.click();
+    control.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    return {
+      disabled: control.disabled,
+      status: document.getElementById('compare-measurement')?.textContent,
+    };
+  });
+  expect(start).toEqual({ disabled: true, status: 'Timing 50 searches. Please wait.' });
   await expect(page.locator('#compare-measurement')).toContainText('MS PER SEARCH');
+  await expect(button).toBeEnabled();
+  await expect(button).toBeFocused();
   const readout = await text(page.locator('#compare-measurement'));
 
   expect(readout).toContain('cycles through 14 keywords');
@@ -571,6 +585,17 @@ test('exhibit 6: the per-search figure is the measured total over the measured r
     `The server’s log — ${before + runs} queries observed`,
   );
   await expect(page.locator('#search-ledger tbody tr')).toHaveCount(before + runs);
+  const comparison = exhibit(page, '#compare-measurement');
+  await expect(comparison).toContainText('The evaluator can still see metadata');
+  await expect(comparison).toContainText('An encrypted full scan touches every record. This is one search design.');
+  await expect(comparison).toContainText('There is no shared measured baseline');
+  await expect(comparison.getByText('cited', { exact: true })).toHaveCount(0);
+
+  const { violations } = await new AxeBuilder({ page })
+    .include('#compare-measurement')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  expect(violations).toEqual([]);
 });
 
 test('auxiliary modes expose sample size and seeded variation without retaining stale recovery', async ({ page }) => {

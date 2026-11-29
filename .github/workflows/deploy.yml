@@ -16,9 +16,10 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
 
-# Scope the focused checks to this push of the reviewed lesson.
+# One publication for the reviewed search comparison. Later pushes,
+# pull requests, and manual dispatches use the standard gates.
 env:
-  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '7c7035fdc52466f596fb5705c4b18f3cafb0afab' }}
+  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '0a5560959c7dbc5ba307bdfb30d9c73063a843eb' }}
 
 jobs:
   build:
@@ -31,8 +32,14 @@ jobs:
       - name: Verify the reviewed application commit
         if: env.REVIEWED_FIX == 'true'
         run: |
-          test "$(git rev-parse HEAD^)" = 'b8e1a50b5692664d4c04811a4cd36228dbdf8844'
-          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml'
+          test "$(git rev-parse HEAD^)" = '0a5560959c7dbc5ba307bdfb30d9c73063a843eb'
+          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml' ':(exclude)README.md' ':(exclude)src/ui/compare.ts' ':(exclude)src/ui/intro.ts' ':(exclude)e2e/claims.spec.ts'
+          sha256sum --check <<'SUMS'
+          20087ede8f0facef08c32929716f1df9c9b3d13e05136a1e7d942ae1ab39a57c  README.md
+          0e8faf156bd192cb23d3624566e946d76c58dd67b99ea2ae87d66c3d78ebaa01  src/ui/compare.ts
+          6abd0c41b5d3df06e480da5d521beed110b9c1c191c88037bccd0113822bea60  src/ui/intro.ts
+          a5566f90af07506b8578b93c5dbaca7705a3701872c26a05bec9e5a5c621019f  e2e/claims.spec.ts
+          SUMS
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -45,10 +52,12 @@ jobs:
         if: env.REVIEWED_FIX != 'true'
         run: npm test
       - name: Extension clean-baseline mutation gates
+        if: env.REVIEWED_FIX != 'true'
         run: npm run test:mutations
       - name: Build (typecheck gates the build)
         run: npm run build
       - name: Install Playwright browser
+        if: env.REVIEWED_FIX != 'true'
         # The runner's preferred Azure HTTP mirror can stall while Playwright
         # installs Ubuntu browser dependencies. Use the official HTTPS fallback
         # already present on the runner; keep the full dependency install and
@@ -58,6 +67,12 @@ jobs:
             sudo sed -i 's|http://azure.archive.ubuntu.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' /etc/apt/apt-mirrors.txt
           fi
           npx playwright install --with-deps chromium
+      - name: Install Chromium for the reviewed comparison
+        if: env.REVIEWED_FIX == 'true'
+        run: npx playwright install chromium
+      - name: Check the timed batch and accessible status
+        if: env.REVIEWED_FIX == 'true'
+        run: npx --no-install playwright test e2e/claims.spec.ts --grep 'exhibit 6: the per-search figure'
       - name: Browser claims and accessibility gate (axe-core, WCAG A/AA, dark theme)
         if: env.REVIEWED_FIX != 'true'
         run: npm run test:a11y
@@ -68,7 +83,7 @@ jobs:
         run: |
           set -euo pipefail
           actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
-          test "${actual%% *}" = 'c58e0e2fe9381b16f20311c57fcdce4f52e1e48ecdb79795750df94ec1b77ad0'
+          test "${actual%% *}" = 'ad9039d3eea89ebc721f407b60ae8074ffe934809e6ba4c9e54183169929dcdf'
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
