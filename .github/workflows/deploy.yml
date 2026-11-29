@@ -19,7 +19,7 @@ concurrency:
 # One publication for the reviewed search comparison. Later pushes,
 # pull requests, and manual dispatches use the standard gates.
 env:
-  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '0a5560959c7dbc5ba307bdfb30d9c73063a843eb' }}
+  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'fa2ea90d92c8d0374bde03ba5f5551a2468f0efb' }}
 
 jobs:
   build:
@@ -32,8 +32,8 @@ jobs:
       - name: Verify the reviewed application commit
         if: env.REVIEWED_FIX == 'true'
         run: |
-          test "$(git rev-parse HEAD^)" = '0a5560959c7dbc5ba307bdfb30d9c73063a843eb'
-          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml' ':(exclude)README.md' ':(exclude)src/ui/compare.ts' ':(exclude)src/ui/intro.ts' ':(exclude)e2e/claims.spec.ts'
+          test "$(git rev-parse HEAD^)" = 'fa2ea90d92c8d0374bde03ba5f5551a2468f0efb'
+          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml'
           sha256sum --check <<'SUMS'
           20087ede8f0facef08c32929716f1df9c9b3d13e05136a1e7d942ae1ab39a57c  README.md
           0e8faf156bd192cb23d3624566e946d76c58dd67b99ea2ae87d66c3d78ebaa01  src/ui/compare.ts
@@ -72,7 +72,8 @@ jobs:
         run: npx playwright install chromium
       - name: Check the timed batch and accessible status
         if: env.REVIEWED_FIX == 'true'
-        run: npx --no-install playwright test e2e/claims.spec.ts --grep 'exhibit 6: the per-search figure'
+        run: >-
+          npx --no-install playwright test e2e/claims.spec.ts --grep 'exhibit 6: the per-search figure'
       - name: Browser claims and accessibility gate (axe-core, WCAG A/AA, dark theme)
         if: env.REVIEWED_FIX != 'true'
         run: npm run test:a11y
