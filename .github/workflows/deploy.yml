@@ -18,9 +18,6 @@ concurrency:
 
 # One publication for the reviewed search comparison. Later pushes,
 # pull requests, and manual dispatches use the standard gates.
-env:
-  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'fa2ea90d92c8d0374bde03ba5f5551a2468f0efb' }}
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -29,35 +26,18 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-      - name: Verify the reviewed application commit
-        if: env.REVIEWED_FIX == 'true'
-        run: |
-          test "$(git rev-parse HEAD^)" = 'fa2ea90d92c8d0374bde03ba5f5551a2468f0efb'
-          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml'
-          sha256sum --check <<'SUMS'
-          20087ede8f0facef08c32929716f1df9c9b3d13e05136a1e7d942ae1ab39a57c  README.md
-          0e8faf156bd192cb23d3624566e946d76c58dd67b99ea2ae87d66c3d78ebaa01  src/ui/compare.ts
-          6abd0c41b5d3df06e480da5d521beed110b9c1c191c88037bccd0113822bea60  src/ui/intro.ts
-          a5566f90af07506b8578b93c5dbaca7705a3701872c26a05bec9e5a5c621019f  e2e/claims.spec.ts
-          SUMS
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Test the reviewed lesson correction
-        if: env.REVIEWED_FIX == 'true'
-        run: npx --no-install vitest run src/sse/vault.test.ts -t 'returns exactly the matching documents|encrypts every document body|normalises case|returns nothing for a keyword'
       - name: Unit tests (Vitest, incl. spec KATs)
-        if: env.REVIEWED_FIX != 'true'
         run: npm test
       - name: Extension clean-baseline mutation gates
-        if: env.REVIEWED_FIX != 'true'
         run: npm run test:mutations
       - name: Build (typecheck gates the build)
         run: npm run build
       - name: Install Playwright browser
-        if: env.REVIEWED_FIX != 'true'
         # The runner's preferred Azure HTTP mirror can stall while Playwright
         # installs Ubuntu browser dependencies. Use the official HTTPS fallback
         # already present on the runner; keep the full dependency install and
@@ -67,24 +47,9 @@ jobs:
             sudo sed -i 's|http://azure.archive.ubuntu.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' /etc/apt/apt-mirrors.txt
           fi
           npx playwright install --with-deps chromium
-      - name: Install Chromium for the reviewed comparison
-        if: env.REVIEWED_FIX == 'true'
-        run: npx playwright install chromium
-      - name: Check the timed batch and accessible status
-        if: env.REVIEWED_FIX == 'true'
-        run: >-
-          npx --no-install playwright test e2e/claims.spec.ts --grep 'exhibit 6: the per-search figure'
       - name: Browser claims and accessibility gate (axe-core, WCAG A/AA, dark theme)
-        if: env.REVIEWED_FIX != 'true'
         run: npm run test:a11y
       - uses: actions/configure-pages@v6
-      - name: Compare the complete site with the tested build
-        if: env.REVIEWED_FIX == 'true'
-        working-directory: dist
-        run: |
-          set -euo pipefail
-          actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
-          test "${actual%% *}" = 'ad9039d3eea89ebc721f407b60ae8074ffe934809e6ba4c9e54183169929dcdf'
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
