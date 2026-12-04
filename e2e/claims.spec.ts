@@ -167,6 +167,7 @@ test('exhibit 2: the verdict, the client results, the access pattern and the led
   page,
 }) => {
   const ex = exhibit(page, '#search-outcome');
+  await expect(ex).toContainText('These observations can help it infer the keyword');
   await page.locator('#search-input').fill('breach');
   await page.locator('#search-run').click();
 
@@ -192,7 +193,7 @@ test('exhibit 2: the verdict, the client results, the access pattern and the led
   expect(await text(value(ex.locator('.side-server'), 'result size'))).toBe(`${claimed} documents`);
   expect(await text(value(ex.locator('.side-server'), 'documents sent'))).toBe(claimedIds.join(', '));
   expect(await text(value(ex.locator('.side-server'), 'keyword'))).toBe(
-    'unknown — no key, nothing to invert',
+    'No plaintext keyword received. Repeat and result patterns can support inference.',
   );
 
   // The address walk stops on the first miss: one probe per posting, plus one.
@@ -207,6 +208,10 @@ test('exhibit 2: the verdict, the client results, the access pattern and the led
   await expect(row).toHaveCount(1);
   expect(await text(row.locator('td').nth(2))).toBe(String(claimed));
   expect(await text(row.locator('td').nth(3))).toBe(claimedIds.join(' '));
+  await expect(ex.locator('caption')).toContainText('matches returned by the index');
+  const scan = await new AxeBuilder({ page }).include('.split').include('#search-ledger')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
 });
 
 test('exhibit 2: a keyword outside the index reaches the miss path and names the keyword', async ({

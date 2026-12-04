@@ -1,9 +1,8 @@
 /**
  * Exhibit 2 — search, shown from both ends at once.
  *
- * The left column is what the client does; the right column is the complete
- * set of facts the server acquires. Both are produced by the same real query,
- * so the right column cannot flatter the scheme.
+ * The left column shows the client result. The right column shows the server
+ * observations recorded by the same query in this model.
  */
 import { toHex } from '../core/bytes';
 import { addressFor, openDocument } from '../sse/client';
@@ -17,7 +16,7 @@ export function renderSearch(): HTMLElement {
   const { section, body } = panel(
     'EXHIBIT 2',
     'Search it — and watch what the server learns',
-    'Run a real query. The server answers correctly without ever seeing your keyword, and writes down everything it observes while doing so.',
+    'Run a query against the honest server. It receives a token and logs repeated searches and matching document IDs. These observations can help it infer the keyword.',
   );
 
   const input = el('input', {
@@ -213,7 +212,7 @@ export function renderSearch(): HTMLElement {
         'div',
         { class: 'value-row' },
         el('span', { class: 'value-label', text: 'keyword' }),
-        el('span', { class: 'value-bytes', text: 'unknown — no key, nothing to invert' }),
+        el('span', { class: 'value-bytes', text: 'No plaintext keyword received. Repeat and result patterns can support inference.' }),
       ),
       el(
         'div',
@@ -282,7 +281,7 @@ export function renderSearch(): HTMLElement {
         el(
           'table',
           { class: 'data' },
-          el('caption', {}, 'Every column here is derived from the query alone — no keys, no plaintext.'),
+          el('caption', {}, 'The log records the token and the matches returned by the index. It contains no plaintext keyword.'),
           el(
             'thead',
             {},
