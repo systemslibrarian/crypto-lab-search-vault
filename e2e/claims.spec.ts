@@ -62,6 +62,19 @@ function num(haystack: string, re: RegExp, what: string): number {
 // Exhibit 1 — the encrypted index build
 // ---------------------------------------------------------------------------
 
+test('search leakage captions distinguish inference from a unique label', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const attack = exhibit(page, '#attack-result');
+  const scope = page.getByText('Several keywords can fit the same observations', { exact: false });
+  await expect(attack).toContainText('these observations can fit both labels even with exact background statistics');
+  await expect(scope).toBeVisible();
+  await expect(page.locator('#attack-result table')).toHaveCount(0);
+
+  const scan = await new AxeBuilder({ page }).include('.honesty')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('exhibit 1: every keyword indexes to its own row count, and the 14 parts sum to the store', async ({
   page,
 }) => {

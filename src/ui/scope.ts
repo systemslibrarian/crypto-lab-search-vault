@@ -47,7 +47,7 @@ export function renderScope(): HTMLElement {
     el(
       'ul',
       { class: 'nongoals' },
-      el('li', {}, 'It does not prove SSE is broken. It shows that this leakage profile — access pattern, volume and search pattern, with no padding and a static index — is invertible given background knowledge.'),
+      el('li', {}, 'Observed access, volume and repeat-query patterns can help infer keywords when combined with background knowledge. Several keywords can fit the same observations, even when the background statistics are exact.'),
       el('li', {}, 'It does not prove the attack works at deployment scale on any particular system. Published results vary widely with corpus, vocabulary and how much the adversary really knows.'),
       el('li', {}, 'It proves nothing about the security of AES-GCM or HMAC-SHA-256. Neither was attacked; both held throughout.'),
       el('li', {}, 'A recovery of 100% at zero background-knowledge error is a property of an exact-statistics adversary, not a claim about the real world.'),

@@ -100,14 +100,13 @@ export function renderAttack(): HTMLElement {
       { class: 'honesty' },
       'Honest about the assumption: the adversary needs statistics from a similar corpus. At 0% error it has this corpus’s exact ' +
         'statistics, a favorable attacker control. The slider adds arbitrary matrix/count jitter, not an empirical error percentage. Independent corpus modes sample a separate declared teaching model; they do not replicate the paper or establish a deployment error scale. Changing the inputs can change ' +
-        'recovery fall. IKK’s actual finding was that partial, imperfect knowledge is already enough to recover most queries.',
+        'recovery performance. In their Enron experiments, Islam, Kuzu and Kantarcioglu reported substantial recovery under some tested conditions.',
     ),
     el(
       'p',
       { class: 'honesty' },
-      'What this does NOT prove: that all SSE is broken. It shows that this leakage profile — access pattern plus volume, with no ' +
-        'padding, no obliviousness and a static index — is invertible given background knowledge. Schemes that suppress or pad ' +
-        'these leaks exist, and cost more.',
+      'This unpadded example illustrates how access and volume patterns can support keyword inference under the stated assumptions. ' +
+        'If two keywords match exactly the same documents, these observations can fit both labels even with exact background statistics.',
     ),
   );
 
