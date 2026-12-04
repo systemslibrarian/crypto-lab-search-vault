@@ -48,26 +48,14 @@ jobs:
             echo "::error::a push-range commit pin is back in a workflow - same mechanism, no name"
             exit 1
           fi
-      - name: Check authorization for this single Pages publish
-        id: scoped-release
-        run: |
-          set -euo pipefail
-          parent=$(git rev-parse --verify HEAD^)
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 && "$parent" == '075bb7b2a82adbd772b233c0021d75c84bceff26' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = 'f35a68627677671f1de890b3caa482b9257b2d1eff54b05f81136c3b830e0098'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - name: Unit tests (Vitest, incl. spec KATs)
-        if: steps.scoped-release.outputs.approved != 'true'
         run: npm test
       - name: Extension clean-baseline mutation gates
-        if: steps.scoped-release.outputs.approved != 'true'
         run: npm run test:mutations
       - name: Build (typecheck gates the build)
         run: npm run build
@@ -80,39 +68,9 @@ jobs:
           if [ -f /etc/apt/apt-mirrors.txt ]; then
             sudo sed -i 's|http://azure.archive.ubuntu.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' /etc/apt/apt-mirrors.txt
           fi
-          if [[ "${{ steps.scoped-release.outputs.approved }}" == true ]]; then
-            npx playwright install chromium
-          else
-            npx playwright install --with-deps chromium
-          fi
+          npx playwright install --with-deps chromium
       - name: Browser claims and accessibility gate (axe-core, WCAG A/AA, dark theme)
-        if: steps.scoped-release.outputs.approved != 'true'
         run: npm run test:a11y
-      - name: Check ordinary classroom vectors and computations
-        if: steps.scoped-release.outputs.approved == 'true'
-        run: >-
-          npm test -- src/core/prf.test.ts src/core/aead.test.ts src/sse/vault.test.ts src/sse/leakage.test.ts
-      - name: Check the revised lesson and ordinary controls in Chromium
-        if: steps.scoped-release.outputs.approved == 'true'
-        run: >-
-          npm run test:e2e -- e2e/claims.spec.ts --grep 'search leakage captions|the verdict, the client results|a keyword outside the index|an empty query is refused|the per-search figure' --workers=1
-      - name: Verify every file in the reviewed Pages build
-        if: steps.scoped-release.outputs.approved == 'true'
-        run: |
-          set -euo pipefail
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          f6545ea2b75a84d79176b662d042a9d443d40e6d3992a8c87c4d82f196aafbf0  dist/assets/bls12-381-BozZJ3Im.js
-          d6cb83aa3c390bc40ee611b2742aed5251557155b08781c7bd1ad4f80c1b0367  dist/assets/core-D-O3X9Zc.js
-          6ae816ae04494322d2407451ae904e11baab13282f9f284468a37ad61b4b313d  dist/assets/dictionary-BzQVVZW-.js
-          bf4780369cc5a73dca5f9f7bd1841a686be79d21279b97a48578f13bec702fde  dist/assets/index-CvGMDEQt.css
-          eaf398c531a7c5e90adab64cba5059a24b5fa74efed6e9d092597aa0a633e370  dist/assets/index-DbI1OuSQ.js
-          903d395f94c85636efb267223ed71d65a7a1f78592dad00dbd24db2c172649bc  dist/assets/lesson-ClSkLeQQ.js
-          69b15582eb15f4a0a8a6a30fbb855d343cb979f27275037a4caa15e537174686  dist/assets/server-DH5MFmZf.js
-          6c0f75ff208b7c43fd342a8f7e4d3aeeaeaf5321477a1109f7a9747e786d6d1d  dist/index.html
-          SHA256
-          find dist -type f -print0 | sort -z | xargs -0 sha256sum | diff -u "$expected" -
-
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
