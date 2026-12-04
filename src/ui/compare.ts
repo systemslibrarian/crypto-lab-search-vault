@@ -33,25 +33,25 @@ export function renderCompare(): HTMLElement {
     [
       'What the server learns per query',
       'The search token (linkable across repeats), the result size, and exactly which documents matched.',
-      'ORAM hides which logical address was accessed in its server model. Access count and timing can remain visible.',
+      'Path ORAM hides which logical address was accessed in its server model. Access count and timing can remain visible.',
       'FHE protects the encrypted values. The evaluator can still see metadata such as when it runs, ciphertext sizes and the public computation it applies.',
     ],
     [
       'Work per query',
       'Proportional to the number of matching documents — the same asymptotics as a plaintext index.',
-      'Polylogarithmic in the database size, but every access rewrites and reshuffles a path of blocks.',
+      'One Path ORAM tree access reads and rewrites a root-to-leaf path. If the position map is itself stored in ORAM, looking up a position adds accesses.',
       'An encrypted full scan touches every record. This is one search design. Other private-query designs use different assumptions and can have lower online work.',
     ],
     [
       'Round trips',
       'One (plus the fetch of matching documents).',
-      'Several per access, with client-side stash and position map to maintain.',
+      'The basic Path ORAM access reads the path, then writes it back. Round-trip counts depend on the implementation and how the position map is stored.',
       'A simple evaluation can use one request and reply. Ciphertext size depends on the scheme and parameters.',
     ],
     [
       'Client state',
       'Just the keys.',
-      'Position map and stash — grows with the database.',
+      'The basic client keeps a stash and a position map with one entry per block. A recursive design can store the map in smaller ORAMs and reduce client storage.',
       'Just the keys.',
     ],
     [
@@ -83,7 +83,7 @@ export function renderCompare(): HTMLElement {
             {},
             el('th', { scope: 'col', text: '' }),
             el('th', { scope: 'col', text: 'SSE (this demo)' }),
-            el('th', { scope: 'col', text: 'ORAM' }),
+            el('th', { scope: 'col', text: 'Path ORAM (example)' }),
             el('th', { scope: 'col', text: 'FHE' }),
           ),
         ),

@@ -586,6 +586,10 @@ test('exhibit 6: the per-search figure is the measured total over the measured r
   );
   await expect(page.locator('#search-ledger tbody tr')).toHaveCount(before + runs);
   const comparison = exhibit(page, '#compare-measurement');
+  await expect(comparison.getByRole('columnheader', { name: 'Path ORAM (example)' })).toBeVisible();
+  await expect(comparison).toContainText('reads and rewrites a root-to-leaf path');
+  await expect(comparison).toContainText('Round-trip counts depend on the implementation');
+  await expect(comparison).toContainText('A recursive design can store the map in smaller ORAMs');
   await expect(comparison).toContainText('The evaluator can still see metadata');
   await expect(comparison).toContainText('An encrypted full scan touches every record. This is one search design.');
   await expect(comparison).toContainText('There is no shared measured baseline');
