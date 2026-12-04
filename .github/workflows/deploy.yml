@@ -48,30 +48,14 @@ jobs:
             echo "::error::a push-range commit pin is back in a workflow - same mechanism, no name"
             exit 1
           fi
-      - name: Check authorization for this single Pages publish
-        id: scoped-release
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] && \
-             [[ "$(git rev-parse HEAD^)" == '4c81daec5583ef176140082948795fe7faf3ab82' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = '25e24fba90250b33ca6f060e147f404fcd7b3fef424933ffd5ba916740ff0e5b'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          fi
-
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - name: Unit tests (Vitest, incl. spec KATs)
-        if: steps.scoped-release.outputs.approved != 'true'
         run: npm test
-      - name: Run reviewed HMAC and ordinary search tests
-        if: steps.scoped-release.outputs.approved == 'true'
-        run: npx --no-install vitest run src/core/prf.test.ts src/sse/vault.test.ts -t 'matches RFC 4231|returns exactly the matching documents|normalises case|logs one observation|links repeated searches'
       - name: Extension clean-baseline mutation gates
-        if: steps.scoped-release.outputs.approved != 'true'
         run: npm run test:mutations
       - name: Build (typecheck gates the build)
         run: npm run build
@@ -86,27 +70,7 @@ jobs:
           fi
           npx playwright install --with-deps chromium
       - name: Browser claims and accessibility gate (axe-core, WCAG A/AA, dark theme)
-        if: steps.scoped-release.outputs.approved != 'true'
         run: npm run test:a11y
-      - name: Run reviewed comparison and accessibility check
-        if: steps.scoped-release.outputs.approved == 'true'
-        run: npm run test:a11y -- e2e/claims.spec.ts --grep 'per-search figure is the measured total' --workers=1
-      - name: Verify every file in the reviewed Pages build
-        if: steps.scoped-release.outputs.approved == 'true'
-        run: |
-          set -euo pipefail
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          5164faf14d5b9671d35aefadee85d4ceea4bca01f598ccdb7ecab775eaa2d35d  dist/assets/bls12-381-BwWaZfJ4.js
-          c3caddbe2748915ed1ad3e3aa923595b8a8c3859672981e5e23e2a82a081b4cb  dist/assets/core-BFhPexAj.js
-          3dc33833a86d49b62a14cffcad8d314094b2f8231478849fa575fe2d1bdddec8  dist/assets/dictionary-BW4LC2ch.js
-          bf4780369cc5a73dca5f9f7bd1841a686be79d21279b97a48578f13bec702fde  dist/assets/index-CvGMDEQt.css
-          aecfbb0d976c50cd36f1a0f9855361743938c40da42656cb3340976dab5d7572  dist/assets/index-D_ZsailU.js
-          0199791ef708ec716c5650b28da64ae424c26f38ce513cc535decaa3467cde19  dist/assets/lesson-CPeJH-vK.js
-          01c05ccab9ed3546f4afe9d2404b54068964d3cd8feb57c44a85e5707a2511e8  dist/assets/server-BSaeTWaf.js
-          2b094f0014ec2691dcc5b7f85d45b9da6856084091e206d27d7bdd4d6fb37b09  dist/index.html
-          SHA256
-          find dist -type f -print0 | sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
