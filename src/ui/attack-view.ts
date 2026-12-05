@@ -324,7 +324,7 @@ export function renderAttack(): HTMLElement {
   });
   runBtn.addEventListener('click', run);
   observeBtn.addEventListener('click', () => {
-    void runRealisticRound().then(run);
+    void runRealisticRound().then((complete) => { if (complete) run(); });
   });
 
   onChange(() => {

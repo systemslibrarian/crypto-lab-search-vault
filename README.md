@@ -53,7 +53,7 @@ This is a bounded adaptation. It uses three writers, three readers, 128-bit ZGBF
 
 - **search pattern** — tokens are deterministic, so repeat queries are linkable;
 - **volume** — how many documents a token matches;
-- **access pattern** — exactly which documents matched, because it has to hand them over.
+- **access pattern** — which document IDs the server sends in this direct-lookup exercise.
 - **fuzzy neighborhood pattern** — deterministic query bundles reveal their size, repeated trapdoors, intersections with prior bundles, matching-row volume, and the final access request.
 - **keyword-access pattern in iterative MUSE** — the server sees which encrypted row each query matched, joining equal queries and equal encrypted keywords across readers and writers.
 

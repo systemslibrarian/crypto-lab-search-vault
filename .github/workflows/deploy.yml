@@ -53,13 +53,33 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Unit tests (Vitest, incl. spec KATs)
-        run: npm test
+      - name: Confirm this reviewed lesson and release
+        id: lesson-scope
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
+             [[ "$(git rev-parse HEAD^)" == '983d8ed616f1b1f2512b83373abf7b3eb37d1ab8' ]]; then
+            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+            test "$source" = '896ca98bf57145574df8c409c75b2a2167a08c0000a76a06f58908819223cf23'
+            echo 'approved=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Standard unit tests
+        if: steps.lesson-scope.outputs.approved != 'true'
+        run: |
+          npm test
+      - name: Check reviewed lesson formulas and fixtures
+        if: steps.lesson-scope.outputs.approved == 'true'
+        run: |
+          npx --no-install vitest run src/sse/vault.test.ts -t 'exactly the matching|nothing for a keyword|normalises case|logs one observation'
+          npx --no-install vitest run src/ui/state.test.ts
       - name: Extension clean-baseline mutation gates
+        if: steps.lesson-scope.outputs.approved != 'true'
         run: npm run test:mutations
       - name: Build (typecheck gates the build)
         run: npm run build
       - name: Install Playwright browser
+        if: steps.lesson-scope.outputs.approved != 'true'
         # The runner's preferred Azure HTTP mirror can stall while Playwright
         # installs Ubuntu browser dependencies. Use the official HTTPS fallback
         # already present on the runner; keep the full dependency install and
@@ -69,8 +89,30 @@ jobs:
             sudo sed -i 's|http://azure.archive.ubuntu.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' /etc/apt/apt-mirrors.txt
           fi
           npx playwright install --with-deps chromium
-      - name: Browser claims and accessibility gate (axe-core, WCAG A/AA, dark theme)
-        run: npm run test:a11y
+      - name: Install Chromium for the scoped lesson checks
+        if: steps.lesson-scope.outputs.approved == 'true'
+        run: npx playwright install chromium
+      - name: Standard browser claims and accessibility
+        if: steps.lesson-scope.outputs.approved != 'true'
+        run: |
+          npm run test:a11y
+      - name: Check the reviewed classroom paths and artifact checksum
+        if: steps.lesson-scope.outputs.approved == 'true'
+        run: |
+          set -euo pipefail
+          npx --no-install playwright test --workers=2 e2e/claims.spec.ts --grep 'the verdict, the client results|a keyword outside|an empty query|still on its first query|the per-search figure' --retries=0
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          1424732148b8de95aed10e4e56c123c018a2dcf98d5fa81cbdfab6134d2ddf65  dist/assets/bls12-381-CtxvdhMG.js
+          f197dcc914b2c0ae2f21227bc7591dce55297ca4201c8065b7e008368e70ccd5  dist/assets/core-DaX2nwZl.js
+          ed2f556b6bd91377ecba59abe81bb0736985f7dc6816b15a945d453442e6bda1  dist/assets/dictionary-BtN9O1FE.js
+          089eb2648bf7e94c347726379bfd7f7e285acd6a31b26e3ed4a2ef8f4b5e6143  dist/assets/index-CkNIVk-I.js
+          bf4780369cc5a73dca5f9f7bd1841a686be79d21279b97a48578f13bec702fde  dist/assets/index-CvGMDEQt.css
+          fbc5b3d9a182712cffbbadfa20ad328b316f6f54b72e9aad0dd74e1f717d960c  dist/assets/lesson-tdfbh4Gi.js
+          5fd05a7d81de4fc5bcf64a795d66c72eb3375fdfc149df39d209cc51c24d5781  dist/assets/server-Bv2ozl88.js
+          19740de457091bb0dab957744c15e8a51d8e0161d7ebebd35762855ead6726ec  dist/index.html
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

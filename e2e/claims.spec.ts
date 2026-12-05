@@ -637,3 +637,39 @@ test('auxiliary modes expose sample size and seeded variation without retaining 
   await page.locator('#attack-run').click();
   await expect(page.locator('#auxiliary-summary')).toContainText('Auxiliary sample: 64 documents');
 });
+
+test('exhibit 2: clearing the ledger retires a batch that was still on its first query', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.evaluate(() => {
+    const sign = crypto.subtle.sign.bind(crypto.subtle);
+    let resume = () => {};
+    const hold = new Promise<void>((resolve) => { resume = resolve; });
+    const marker = document.createElement('button');
+    marker.id = 'finish-query';
+    marker.addEventListener('click', resume, { once: true });
+    crypto.subtle.sign = async (...args) => {
+      crypto.subtle.sign = sign;
+      document.body.append(marker);
+      await hold;
+      return sign(...args);
+    };
+  });
+
+  const batch = page.locator('#search-run-all');
+  const ledger = page.locator('#search-ledger');
+  await batch.click();
+  await expect(page.locator('#finish-query')).toBeAttached();
+  await page.locator('#search-clear').click();
+  await page.locator('#finish-query').evaluate((marker: HTMLElement) => {
+    marker.click();
+    marker.remove();
+  });
+  await expect(batch).toBeEnabled();
+  await expect(ledger.locator('h3')).toHaveText('The server’s log — 0 queries observed');
+  await expect(page.locator('#search-outcome')).not.toContainText('BATCH COMPLETE');
+  await page.locator('#search-run').click();
+  await expect(ledger.locator('h3')).toHaveText('The server’s log — 1 queries observed');
+  const scan = await new AxeBuilder({ page }).include('#search-ledger')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});

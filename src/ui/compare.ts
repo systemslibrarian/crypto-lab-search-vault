@@ -6,7 +6,7 @@
  */
 import { KEYWORDS } from '../sse/corpus';
 import { el, panel, scrollRegion, verdict } from './dom';
-import { runSearch } from './state';
+import { currentLedgerSignal, runSearch } from './state';
 
 export function renderCompare(): HTMLElement {
   const { section, body } = panel(
@@ -126,12 +126,13 @@ export function renderCompare(): HTMLElement {
     if (measureBtn.disabled) return;
     const hadFocus = document.activeElement === measureBtn;
     const runs = 50;
+    const signal = currentLedgerSignal();
     measureBtn.disabled = true;
     measurement.textContent = 'Timing 50 searches. Please wait.';
     try {
       const started = performance.now();
       for (let i = 0; i < runs; i++) {
-        await runSearch(KEYWORDS[i % KEYWORDS.length]!);
+        await runSearch(KEYWORDS[i % KEYWORDS.length]!, signal);
       }
       const total = performance.now() - started;
       measurement.replaceChildren(
@@ -144,7 +145,9 @@ export function renderCompare(): HTMLElement {
         ),
       );
     } catch {
-      measurement.textContent = 'The timing batch did not complete. Run it again for a new measurement.';
+      measurement.textContent = signal.aborted
+        ? 'The timing batch ended when the server log was cleared.'
+        : 'The timing batch did not complete. Run it again for a new measurement.';
     } finally {
       measureBtn.disabled = false;
       if (hadFocus && document.activeElement === document.body) measureBtn.focus();

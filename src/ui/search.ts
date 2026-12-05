@@ -9,7 +9,7 @@ import { addressFor, openDocument } from '../sse/client';
 import { KEYWORDS } from '../sse/corpus';
 import { tokenLabel } from '../sse/leakage';
 import { badge, clear, el, labelled, panel, scrollRegion, shortHex, verdict } from './dom';
-import { getState, onChange, resetLedger, runAllQueries, runIntegrityTrial, runSearch } from './state';
+import { currentLedgerSignal, getState, onChange, resetLedger, runAllQueries, runIntegrityTrial, runSearch } from './state';
 import type { QueryReplyMode } from '../sse/query-integrity';
 
 export function renderSearch(): HTMLElement {
@@ -139,17 +139,23 @@ export function renderSearch(): HTMLElement {
     }
 
     const { keys } = getState();
-    const { token, ids, documents } = await runSearch(keyword);
-    const probes: string[] = [];
-    for (let i = 0; i <= ids.length; i++) probes.push(toHex(await addressFor(token, i)));
+    const signal = currentLedgerSignal();
+    const evidence = await runSearch(keyword, signal).then(async ({ token, ids, documents }) => {
+      const probes: string[] = [];
+      for (let i = 0; i <= ids.length; i++) probes.push(toHex(await addressFor(token, i)));
+      const docs = await Promise.all(
+        documents.map(async (d) => ({ id: d.id, ...(await openDocument(keys, d.id, d.blob)) })),
+      );
+      return { token, ids, docs, probes };
+    }).catch(() => {
+      if (!signal.aborted && version === searchVersion) {
+        outcome.textContent = 'The search did not complete. Try again.';
+      }
+      return null;
+    });
 
-    // Decrypt only what the server actually handed back — the client never
-    // reads a body it did not receive as a search result.
-    const docs = await Promise.all(
-      documents.map(async (d) => ({ id: d.id, ...(await openDocument(keys, d.id, d.blob)) })),
-    );
-
-    if (version !== searchVersion) return;
+    if (!evidence || signal.aborted || version !== searchVersion) return;
+    const { token, ids, docs, probes } = evidence;
     clientSide.append(
       el(
         'p',
@@ -398,15 +404,25 @@ export function renderSearch(): HTMLElement {
     if ((e as KeyboardEvent).key === 'Enter') void doSearch(input.value);
   });
   allBtn.addEventListener('click', () => {
+    if (allBtn.disabled) return;
     const version = ++searchVersion;
+    const signal = currentLedgerSignal();
     clearSearchResult();
     allBtn.disabled = true;
-    void runAllQueries().then(() => {
+    allBtn.setAttribute('aria-busy', 'true');
+    void runAllQueries(signal).then(() => {
       if (version === searchVersion) {
         outcome.append(verdict('info', 'ℹ', 'BATCH COMPLETE',
           `Searched each of the ${KEYWORDS.length} indexed keywords once. The server log lists the results.`));
       }
-    }).finally(() => { allBtn.disabled = false; });
+    }).catch(() => {
+      if (!signal.aborted && version === searchVersion) {
+        outcome.textContent = 'The batch did not complete. Try again.';
+      }
+    }).finally(() => {
+      allBtn.disabled = false;
+      allBtn.removeAttribute('aria-busy');
+    });
   });
   clearBtn.addEventListener('click', () => {
     searchVersion++;

@@ -34,6 +34,11 @@ type Listener = () => void;
 
 let state: AppState | null = null;
 const listeners = new Set<Listener>();
+let ledgerRun = new AbortController();
+
+export function currentLedgerSignal(): AbortSignal {
+  return ledgerRun.signal;
+}
 
 export async function initState(): Promise<AppState> {
   const keys = generateKeys();
@@ -64,16 +69,22 @@ export function notify(): void {
  * Run one real search end to end: token → server probe → client decrypt →
  * document fetch (which is what writes the server's ledger entry).
  */
-export async function runSearch(keyword: string): Promise<{
+export async function runSearch(
+  keyword: string,
+  signal = currentLedgerSignal(),
+): Promise<{
   token: Uint8Array;
   ids: string[];
   /** the encrypted bodies the server handed back, still sealed */
   documents: Array<{ id: string; blob: Uint8Array }>;
 }> {
+  signal.throwIfAborted();
   const { keys, server } = getState();
   const token = await searchToken(keys, keyword);
+  signal.throwIfAborted();
   const postings = await server.search(token);
   const ids = await openPostings(keys, keyword, postings);
+  signal.throwIfAborted();
   const documents = server.fetchDocuments(token, ids);
   notify();
   return { token, ids, documents };
@@ -111,8 +122,8 @@ export async function runIntegrityTrial(
 }
 
 /** Issue every keyword exactly once — a flat, unrealistically even log. */
-export async function runAllQueries(): Promise<void> {
-  for (const w of KEYWORDS) await runSearch(w);
+export async function runAllQueries(signal = currentLedgerSignal()): Promise<void> {
+  for (const w of KEYWORDS) await runSearch(w, signal);
 }
 
 /**
@@ -141,7 +152,8 @@ export const QUERY_MIX: ReadonlyArray<readonly [string, number]> = [
 ];
 
 /** Issue the skewed round, interleaved so the log is not ordered by keyword. */
-export async function runRealisticRound(): Promise<void> {
+export async function runRealisticRound(): Promise<boolean> {
+  const signal = currentLedgerSignal();
   const queue: string[] = [];
   const remaining = QUERY_MIX.map(([w, n]) => ({ w, n }));
   let left = remaining.reduce((sum, r) => sum + r.n, 0);
@@ -153,10 +165,18 @@ export async function runRealisticRound(): Promise<void> {
       left -= 1;
     }
   }
-  for (const w of queue) await runSearch(w);
+  try {
+    for (const w of queue) await runSearch(w, signal);
+    return true;
+  } catch (error) {
+    if (signal.aborted) return false;
+    throw error;
+  }
 }
 
 export function resetLedger(): void {
+  ledgerRun.abort();
+  ledgerRun = new AbortController();
   getState().server.clearLedger();
   notify();
 }
