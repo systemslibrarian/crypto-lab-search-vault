@@ -238,19 +238,19 @@ export function renderSearch(): HTMLElement {
       ),
       el('p', {
         class: 'side-note',
-        text: 'That last line is the access pattern. It is not an implementation slip — the server has to know which documents to hand over.',
+        text: 'That last line is the access pattern. In this direct lookup, the server sees which document IDs it sends.',
       }),
     );
 
-    // Correctness and integrity are reported separately: the answer is right
-    // AND the query was observed. Green for "it worked" would be dishonest.
+    // Report what the honest-server exercise actually returned. Answer
+    // completeness belongs to the separate snapshot checkpoint exercise.
     if (ids.length > 0) {
       outcome.append(
         verdict(
           'warn',
           '👁',
           'ANSWERED — AND OBSERVED',
-          `The server returned the right ${ids.length} documents without receiving "${keyword}" in plaintext. It now also knows that some keyword matches exactly {${ids.join(', ')}} — and it will recognise this token again.`,
+          `The server returned ${ids.length} documents without receiving "${keyword}" in plaintext. It observed the returned IDs {${ids.join(', ')}} and can recognise the token again. The client opened the returned records. Use “Test the answer” to check completeness against the retained snapshot.`,
         ),
       );
     } else {

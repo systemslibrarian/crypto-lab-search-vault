@@ -175,12 +175,15 @@ test('exhibit 2: the verdict, the client results, the access pattern and the led
   await expect(outcome).toContainText('ANSWERED — AND OBSERVED');
   const verdict = await text(outcome);
 
-  const claimed = num(verdict, /the right (\d+) documents/, 'claimed result size');
-  const claimedIds = capture(verdict, /matches exactly \{([^}]+)\}/, 'claimed document set')
+  const claimed = num(verdict, /returned (\d+) documents/, 'claimed result size');
+  const claimedIds = capture(verdict, /observed the returned IDs \{([^}]+)\}/, 'claimed document set')
     .split(',')
     .map((s) => s.trim());
   expect(claimedIds).toHaveLength(claimed);
   expect(verdict).toContain('without receiving "breach" in plaintext');
+  expect(verdict).toContain('check completeness against the retained snapshot');
+  await expect(ex.locator('.side-server')).toContainText('In this direct lookup');
+  expect(claimedIds).toEqual(['d02', 'd13', 'd15', 'd22']);
 
   // What the client decrypted.
   const decrypted = await ex
