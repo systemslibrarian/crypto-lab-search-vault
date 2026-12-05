@@ -91,7 +91,7 @@ Plus a **scope** panel stating what is real, what is scaled down, what this does
 **Do NOT use it when:**
 
 - **the query itself is the secret you must protect against the storage provider.** This is the case the demo exists to make: given background knowledge about your corpus, access patterns can support inference of some query labels. If your queries are sensitive (a journalist's sources, a patient's diagnosis codes), SSE alone is the wrong tool — you want ORAM, or PIR, or to not outsource the index.
-- you need conjunctive or ranked search and assume the leakage is unchanged. It is not; richer queries leak more.
+- you need conjunctive or ranked search and assume the leakage is unchanged. Review the leakage of the specific query construction. For example, this bounded OXT exchange exposes different observations than two independent exact searches.
 - your index changes constantly and you have not chosen a scheme with forward and backward privacy.
 - you are tempted to reach for order-preserving or deterministic encryption to make SQL work. That leaks far more than this does.
 
@@ -110,7 +110,7 @@ You can: step the index build for any of the 14 keywords; search real and non-ex
 ## What Can Go Wrong
 
 - **Access-pattern leakage is not a footnote.** With exact background statistics, the attack in Exhibit 4 recovers all 14 queries in tens of milliseconds. The jitter slider is a synthetic sensitivity control; no value is calibrated to realistic attacker error.
-- **Volume leakage is enough on its own.** Any keyword whose document count is unique in the vocabulary is identified by result size, with no co-occurrence analysis at all. Padding result sets is the standard countermeasure, and it costs storage and bandwidth.
+- **Result volume is visible in this design.** A unique size identifies a candidate only given correct external counts for the relevant vocabulary. Making reply sizes equal does not hide the directly observed index probe count. A volume-hiding design has to account for those observations as well as the replies.
 - **Deterministic tokens link queries over time.** The server cannot read a token, but it recognises every repeat, so it can build a per-user query-frequency profile and line it up against public word-frequency data.
 - **Background similarity is an assumption to evaluate.** The adversary needs statistics for a *similar* corpus, not yours — leaked archives, public filings, and comparable organisations all supply them.
 - **A static index hides an ongoing hazard.** This demo builds the index once. Adding documents later leaks whether a new document matches an earlier query unless the scheme is explicitly forward-private.
@@ -219,7 +219,7 @@ Beyond the KATs, the suite covers: index construction (one posting per keyword�
 
 ## Performance
 
-Search is fast because SSE lets the server do an ordinary index lookup: the work is proportional to the number of matching documents, not the size of the database. Exhibit 6 measures it live — 50 full searches, each covering token derivation, address probing, AES-GCM posting decryption and document fetch — and reports total elapsed time divided by 50, including updates to the page. The 14 keywords cycle in order, so the first eight occur four times and the remaining six occur three times. The lab does not time a plaintext index or measure relative overhead.
+In this direct SSE index, the server makes one lookup per returned posting plus one final miss, including for a query with no match. Build cost and end-to-end browser time are separate measurements. Exhibit 6 measures it live — 50 full searches, each covering token derivation, address probing, AES-GCM posting decryption and document fetch — and reports total elapsed time divided by 50, including updates to the page. The 14 keywords cycle in order, so the first eight occur four times and the remaining six occur three times. The lab does not time a plaintext index or measure relative overhead.
 
 The attacks are comparably cheap: the count attack is a table lookup, and the IKK annealing (8 restarts × 12,000 iterations, plus a greedy polish) resolves 14 tokens in tens of milliseconds. Being cheap to attack is the point.
 

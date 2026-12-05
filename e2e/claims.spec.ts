@@ -683,3 +683,17 @@ test('exhibit 2: clearing the ledger retires a batch that was still on its first
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+test('volume scope distinguishes the visible reply from the server’s probe count', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const scope = page.locator('section.panel').filter({
+    has: page.getByRole('heading', { name: 'What is real here, and what this does not prove' }),
+  });
+  const volume = scope.getByRole('listitem').filter({ hasText: 'Volume-hiding SSE.' });
+  await expect(volume).toContainText('exposes the actual result count and the number of index probes');
+  await expect(volume).toContainText('would leave the probe count visible to the search server');
+  const axe = await new AxeBuilder({ page })
+    .include('section[aria-labelledby="h-what-is-real-here-and-what-this-does-not-prove"]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(axe.violations).toEqual([]);
+});
