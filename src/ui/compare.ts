@@ -6,7 +6,7 @@
  */
 import { KEYWORDS } from '../sse/corpus';
 import { el, panel, scrollRegion, verdict } from './dom';
-import { currentLedgerSignal, runSearch } from './state';
+import { currentLedgerSignal, onChange, runSearch } from './state';
 
 export function renderCompare(): HTMLElement {
   const { section, body } = panel(
@@ -38,7 +38,7 @@ export function renderCompare(): HTMLElement {
     ],
     [
       'Work per query',
-      'Proportional to the number of matching documents — the same asymptotics as a plaintext index.',
+      'One index probe per matching posting plus one final miss, followed by a fetch of the matching documents. A zero-match search still probes once.',
       'One Path ORAM tree access reads and rewrites a root-to-leaf path. If the position map is itself stored in ORAM, looking up a position adds accesses.',
       'An encrypted full scan touches every record. This is one search design. Other private-query designs use different assumptions and can have lower online work.',
     ],
@@ -122,11 +122,19 @@ export function renderCompare(): HTMLElement {
     ),
   );
 
+  let completedBatch: AbortSignal | undefined;
+  onChange(() => {
+    if (!completedBatch?.aborted) return;
+    completedBatch = undefined;
+    measurement.textContent = 'The server log was cleared. Run a new timing batch to measure the new log.';
+  });
+
   measureBtn.addEventListener('click', async () => {
     if (measureBtn.disabled) return;
     const hadFocus = document.activeElement === measureBtn;
     const runs = 50;
     const signal = currentLedgerSignal();
+    completedBatch = undefined;
     measureBtn.disabled = true;
     measurement.textContent = 'Timing 50 searches. Please wait.';
     try {
@@ -134,14 +142,16 @@ export function renderCompare(): HTMLElement {
       for (let i = 0; i < runs; i++) {
         await runSearch(KEYWORDS[i % KEYWORDS.length]!, signal);
       }
+      signal.throwIfAborted();
       const total = performance.now() - started;
+      completedBatch = signal;
       measurement.replaceChildren(
         verdict(
           'info',
           '⏱',
           `${(total / runs).toFixed(2)} MS PER SEARCH`,
           `${runs} real searches — token derivation, index probing, AES-GCM posting decryption and document fetch — in ${total.toFixed(0)} ms total, in this browser. The workload cycles through ${KEYWORDS.length} keywords in order. ` +
-            'The mean includes the in-page log updates. There is no plaintext timing for comparison. Those 50 queries also went into the server’s log.',
+            'The mean includes the in-page log updates. There is no plaintext timing for comparison. The 50 queries were recorded in the server’s log.',
         ),
       );
     } catch {

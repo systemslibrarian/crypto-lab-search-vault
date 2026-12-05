@@ -2,17 +2,16 @@
  * The pseudorandom function behind every label in the encrypted index:
  * HMAC-SHA-256 (FIPS 198-1 / RFC 2104), via WebCrypto — real, not modelled.
  *
- * SSE needs exactly one property from this: given F_K(w) for keywords the
- * client has searched, an adversary who never sees K cannot distinguish
- * F_K(w') for an unqueried w' from a random 32-byte string. Every "the server
- * learns nothing about the keyword" claim in this demo reduces to that.
+ * The PRF models fresh keyword labels as opaque to a party without the key.
+ * Repeats still produce the same label, and the query transcript can carry
+ * information through repeated tokens and matching documents.
  */
 import { concat, frame } from './bytes';
 
 /** Domain-separation tags. Distinct keys/labels must never come from the
  *  same PRF input, or the separation the security argument assumes is a lie. */
 export const DOMAIN = {
-  /** search token: t_w = F_{K_prf}(w) — the only value the server ever receives */
+  /** search token: t_w = F_{K_prf}(w), sent in place of the plaintext keyword */
   TOKEN: 'crypto-lab/search-vault/v1/token',
   /** per-keyword posting key: k_w = F_{K_enc}(w) */
   POSTING_KEY: 'crypto-lab/search-vault/v1/posting-key',

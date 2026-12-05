@@ -601,7 +601,7 @@ test('exhibit 6: the per-search figure is the measured total over the measured r
   // Both figures are rounded for display; they still have to be the same number.
   expect(Math.abs(perSearch - total / runs)).toBeLessThan(0.02);
 
-  // "Those 50 queries also just went into the server's log."
+  // All 50 measured queries must be recorded.
   expect(await text(page.locator('#search-ledger h3'))).toBe(
     `The server’s log — ${before + runs} queries observed`,
   );
@@ -613,6 +613,16 @@ test('exhibit 6: the per-search figure is the measured total over the measured r
   await expect(comparison).toContainText('A recursive design can store the map in smaller ORAMs');
   await expect(comparison).toContainText('The evaluator can still see metadata');
   await expect(comparison).toContainText('An encrypted full scan touches every record. This is one search design.');
+  await page.locator('#search-clear').click();
+  await expect(page.locator('#search-ledger h3')).toContainText('0 queries observed');
+  await expect(page.locator('#compare-measurement')).toContainText('The server log was cleared');
+  await expect(page.locator('#compare-measurement')).not.toContainText('MS PER SEARCH');
+  await button.click();
+  await expect(page.locator('#compare-measurement')).toContainText('MS PER SEARCH');
+  await expect(page.locator('#search-ledger h3')).toContainText('50 queries observed');
+  await expect(comparison).toContainText('One index probe per matching posting plus one final miss');
+  await expect(comparison).toContainText('A zero-match search still probes once.');
+
   await expect(comparison).toContainText('There is no shared measured baseline');
   await expect(comparison.getByText('cited', { exact: true })).toHaveCount(0);
 

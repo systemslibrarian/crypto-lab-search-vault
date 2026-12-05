@@ -37,8 +37,8 @@ export class SearchServer {
 
   /**
    * Answer a search token: walk addr_0, addr_1, … until a label is missing.
-   * The server never learns the keyword — only how many postings exist and,
-   * once the client fetches them, which documents matched.
+   * The request carries no plaintext keyword. The number of postings and
+   * the fetched document IDs can still support inference.
    */
   async search(token: Uint8Array): Promise<Array<{ address: Uint8Array; value: Uint8Array }>> {
     const found: Array<{ address: Uint8Array; value: Uint8Array }> = [];
