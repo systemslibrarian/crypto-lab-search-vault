@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
@@ -11,9 +12,27 @@ test('query integrity: the honest current answer verifies', async ({ page }) => 
   await page.locator('#integrity-run').click();
 
   const result = page.locator('#integrity-result');
-  await expect(result).toContainText('COMPLETE AND CURRENT');
+  await expect(result).toContainText('MATCHES RETAINED SNAPSHOT');
   await expect(result).toContainText('returned postings authenticated');
-  await expect(result).toContainText('current snapshot');
+  await expect(result).toContainText('Confirm freshness against a trusted current checkpoint.');
+  const scan = await new AxeBuilder({ page }).include('#integrity-lab')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
+test('query integrity: a local decrypt refusal retires any success', async ({ page }) => {
+  await page.locator('#search-input').fill('breach');
+  await page.locator('#integrity-run').click();
+  await expect(page.locator('#integrity-result')).toContainText('returned postings authenticated');
+  await page.evaluate(() => {
+    crypto.subtle.decrypt = async () => {
+      throw new DOMException('Classroom decryption refusal', 'OperationError');
+    };
+  });
+  await page.locator('#integrity-run').click();
+  const result = page.locator('#integrity-result');
+  await expect(result).toContainText('POSTING AUTHENTICATION FAILED', { timeout: 3000 });
+  await expect(result).not.toContainText('MATCHES RETAINED SNAPSHOT');
 });
 
 test('query integrity: omission stays individually authentic but fails completeness', async ({ page }) => {
@@ -61,9 +80,9 @@ test('query integrity: unindexed input is refused rather than inventing a checkp
 test('editing the keyword or server behavior retires the old verdict', async ({ page }) => {
   const integrity = page.locator('#integrity-result');
   await page.locator('#integrity-run').click();
-  await expect(integrity).toContainText('COMPLETE AND CURRENT');
+  await expect(integrity).toContainText('MATCHES RETAINED SNAPSHOT');
   await page.locator('#integrity-mode').selectOption('stale');
-  await expect(integrity).not.toContainText('COMPLETE AND CURRENT');
+  await expect(integrity).not.toContainText('MATCHES RETAINED SNAPSHOT');
   await page.locator('#search-run').click();
   await expect(page.locator('#search-outcome')).toContainText('ANSWERED — AND OBSERVED');
   await page.locator('#search-input').fill('new library keyword');
@@ -112,5 +131,5 @@ test('an integrity check that finishes after an edit stays retired', async ({ pa
   await page.locator('#integrity-run').click();
   await expect(delayed).toContainText('USE AN INDEXED KEYWORD');
   await expect(page.locator('body')).toHaveAttribute('data-old-trial-finished', 'true');
-  await expect(delayed).not.toContainText('COMPLETE AND CURRENT');
+  await expect(delayed).not.toContainText('MATCHES RETAINED SNAPSHOT');
 });

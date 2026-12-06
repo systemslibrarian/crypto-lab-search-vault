@@ -89,7 +89,7 @@ export function renderSearch(): HTMLElement {
     el('p', {
       class: 'note',
       text:
-        'AES-GCM proves that each returned posting is authentic. It does not by itself prove that the server returned every match or that the answer came from the current database snapshot. This exercise adds a client-retained checkpoint for one snapshot: opaque token, expected result count, snapshot id, and a SHA-256 digest of the complete ordered encrypted answer. It is a teaching construction, not a general verifiable-SSE protocol.',
+        'The client checks each returned posting with its AES-GCM key. To check the complete ordered encrypted answer for a particular snapshot, the client also retains the opaque token, expected result count, snapshot ID and a SHA-256 digest. Freshness depends on obtaining a trusted current checkpoint. This is a teaching construction for one snapshot.',
     }),
     el(
       'div',
@@ -344,13 +344,27 @@ export function renderSearch(): HTMLElement {
         await runIntegrityTrial(keyword, mode);
       if (version !== integrityVersion) return;
 
+      if (individualAuthentication === 'failed' && verification.reason !== 'digest-mismatch') {
+        const checkpointStatus = verification.ok
+          ? 'The encrypted answer matched the retained checkpoint.'
+          : 'The encrypted answer also failed the retained checkpoint check.';
+        integrityResult.append(
+          verdict(
+            'exposed',
+            '✗',
+            'POSTING AUTHENTICATION FAILED',
+            `The client rejected the answer because it could not authenticate at least one posting. ${checkpointStatus}`,
+          ),
+        );
+        return;
+      }
       if (verification.ok) {
         integrityResult.append(
           verdict(
             'ok',
             '✓',
-            'COMPLETE AND CURRENT',
-            `All ${verification.actualCount} returned postings authenticated, and the client checkpoint matched the complete encrypted answer for the current snapshot.`,
+            'MATCHES RETAINED SNAPSHOT',
+            `All ${verification.actualCount} returned postings authenticated. The complete ordered encrypted answer matched the retained checkpoint. Confirm freshness against a trusted current checkpoint.`,
           ),
         );
         return;
