@@ -57,7 +57,7 @@ export function renderCompare(): HTMLElement {
     [
       'Where it breaks',
       'Leakage-abuse attacks — the ones you just ran.',
-      'Timing and volume of accesses; correlated access sequences.',
+      'Path ORAM compares logical request sequences of equal length. The definition leaves request timing and the number of requests outside that protection.',
       'Cost depends on the evaluated circuit and parameters. Ordinary correctness assumes honest evaluation.',
     ],
   ];

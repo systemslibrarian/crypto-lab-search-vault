@@ -612,6 +612,9 @@ test('exhibit 6: the per-search figure is the measured total over the measured r
   await expect(comparison).toContainText('Round-trip counts depend on the implementation');
   await expect(comparison).toContainText('A recursive design can store the map in smaller ORAMs');
   await expect(comparison).toContainText('The evaluator can still see metadata');
+  const limits = comparison.getByRole('row', { name: /Where it breaks/ }).getByText(/Path ORAM compares/);
+  await expect(limits).toContainText('logical request sequences of equal length');
+  await expect(limits).toContainText('request timing and the number of requests outside that protection');
   await expect(comparison).toContainText('An encrypted full scan touches every record. This is one search design.');
   await page.locator('#search-clear').click();
   await expect(page.locator('#search-ledger h3')).toContainText('0 queries observed');
