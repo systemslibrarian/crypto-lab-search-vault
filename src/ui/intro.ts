@@ -25,7 +25,7 @@ export function renderIntro(): HTMLElement {
     ],
     [
       'Leakage-abuse attack',
-      'Turning that leakage back into the secret. Given enough observed queries and some public statistics, an attacker can work out which keyword each token was.',
+      'Using the visible patterns and outside information to infer which words were searched. The evidence can leave some words ambiguous.',
     ],
     [
       'OXT conjunctive search',
@@ -69,8 +69,9 @@ export function renderIntro(): HTMLElement {
       {},
       'That sounds airtight. It is not, and the gap is the whole point of this demo: the server does see ',
       el('strong', { text: 'which documents matched' }),
-      '. Do that a few dozen times and the pattern of overlapping result sets is a fingerprint. Published attacks turn that ' +
-        'fingerprint back into your queries — sometimes into your data. You will run one of those attacks yourself, further down.',
+      '. Across queries, the overlap of those sets can help someone infer search words. What they can infer depends ' +
+        'on which patterns differ and how well their outside information matches this collection. For example, if two ' +
+        'words always return the same documents, seeing those result sets alone cannot tell the words apart.',
     ),
     el(
       'p',

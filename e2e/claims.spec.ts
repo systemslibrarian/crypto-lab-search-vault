@@ -700,3 +700,19 @@ test('volume scope distinguishes the visible reply from the server’s probe cou
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(axe.violations).toEqual([]);
 });
+
+test('the introduction explains when matching results leave keywords ambiguous', async ({ page }) => {
+  const introduction = page.locator('.intro-panel');
+  await expect(introduction).toContainText('how well their outside information matches this collection');
+  await expect(introduction).toContainText(
+    'if two words always return the same documents, seeing those result sets alone cannot tell the words apart',
+  );
+  await introduction.getByText('Glossary', { exact: false }).click();
+  const definition = introduction.getByText('Leakage-abuse attack', { exact: true })
+    .locator('xpath=following-sibling::dd[1]');
+  await expect(definition).toContainText('The evidence can leave some words ambiguous.');
+
+  const { violations } = await new AxeBuilder({ page }).include('.intro-panel')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
+});
