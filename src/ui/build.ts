@@ -3,8 +3,7 @@
  *
  * Every hex string on screen is the real value the vault was built from:
  * these are `state.steps`, produced by client.ts during buildVault(), not a
- * re-enactment. Stepping walks the derivation one PRF call at a time and shows
- * the resulting row landing in the server's store.
+ * re-enactment. Stepping reveals the saved derivation and each resulting row in setup order.
  */
 import { el, clear, labelled, panel, scrollRegion, shortHex, verdict } from './dom';
 import { getState } from './state';
@@ -15,7 +14,7 @@ export function renderBuild(): HTMLElement {
   const { section, body } = panel(
     'EXHIBIT 1',
     'Build the encrypted index',
-    'Watch one keyword become an encrypted inverted index, one real PRF call at a time. Nothing here is a re-enactment — these are the exact bytes the server is holding.',
+    'Follow one keyword’s derivation from token to sealed rows. The stepper shows values already computed when the vault loaded.',
   );
 
   const select = el(
@@ -26,7 +25,7 @@ export function renderBuild(): HTMLElement {
   select.value = 'breach';
 
   const stepBtn = el('button', { id: 'build-step', class: 'primary', type: 'button' }, 'Step');
-  const allBtn = el('button', { id: 'build-all', type: 'button' }, 'Build this keyword');
+  const allBtn = el('button', { id: 'build-all', type: 'button' }, 'Show all steps');
   const resetBtn = el('button', { id: 'build-reset', type: 'button' }, 'Reset');
 
   const controls = el(
@@ -41,7 +40,7 @@ export function renderBuild(): HTMLElement {
   const hint = el('p', {
     id: 'build-hint',
     class: 'note',
-    text: 'The client knows the keyword. The server, on the right, only ever receives the two hex columns.',
+    text: 'During setup, the server’s index receives the two hex columns. The client sends a search token later, when it queries the index.',
   });
 
   const clientSide = el('div', { class: 'side side-client' });
@@ -65,15 +64,15 @@ export function renderBuild(): HTMLElement {
       el('summary', { text: `The server’s complete store — every row for all ${KEYWORDS.length} keywords` }),
       el('p', {
         class: 'note',
-        text: 'Postings were handed over in a keyword-independent order. Nothing in this table says which rows belong together, how many keywords exist, or which document any row points to.',
+        text: 'The setup rows are shuffled. The keyword and document totals in this caption come from the classroom corpus. The index rows give the server a total row count without explicit keyword, posting group or document labels.',
       }),
       renderFullIndex(),
     ),
     el(
       'p',
       { class: 'honesty' },
-      'What this shows: labels and ciphertexts are pseudorandom, so the stored index leaks only its total size. ' +
-        'What it does not show: the index is static. A real deployment that adds documents later leaks more (see the extension seams at the end).',
+      'The setup claim applies to this static index before searches. The server separately stores encrypted document bodies under document IDs and can see their sizes. ' +
+        'Later searches expose token equality and which index rows the token selects. This static exhibit does not model the extra information that updates can expose.',
     ),
   );
 
@@ -141,20 +140,20 @@ export function renderBuild(): HTMLElement {
         'p',
         { class: 'side-title' },
         el('span', { 'aria-hidden': 'true', text: '🗄️' }),
-        'Server — holds only this',
+        'Server — setup walkthrough',
       ),
     );
     const rows = steps.slice(0, built.stored);
     serverSide.append(
       scrollRegion(
-        `Encrypted index rows stored for the selected keyword`,
+        `Encrypted index rows shown for the selected keyword`,
         el(
           'table',
           { class: 'data' },
           el(
             'caption',
             {},
-            `${rows.length} of ${steps.length} rows stored`,
+            `${rows.length} of ${steps.length} rows shown`,
           ),
           el(
             'thead',
@@ -174,7 +173,7 @@ export function renderBuild(): HTMLElement {
                   el(
                     'tr',
                     {},
-                    el('td', { colspan: '2', class: 'note', text: 'nothing stored yet' }),
+                    el('td', { colspan: '2', class: 'note', text: 'no rows shown yet' }),
                   ),
                 ]
               : rows.map((s, i) =>
@@ -190,13 +189,13 @@ export function renderBuild(): HTMLElement {
       ),
       el('p', {
         class: 'side-note',
-        text: 'No keyword. No document id. No two rows that look related. The server cannot even tell that these rows share a keyword.',
+        text: 'The walkthrough groups these rows for you. The shuffled index has no explicit grouping until a search token lets the server find its rows.',
       }),
     );
 
     status.textContent =
       cursor === 0
-        ? `Ready to index "${w}" — ${steps.length} documents contain it.`
+        ? `Ready to inspect "${w}" — ${steps.length} documents contain it.`
         : cursor >= totalSteps()
           ? `Done: "${w}" is indexed as ${steps.length} rows.`
           : `Step ${cursor} of ${totalSteps()}.`;
@@ -207,7 +206,7 @@ export function renderBuild(): HTMLElement {
           'ok',
           '✓',
           'INDEXED',
-          `"${w}" is now ${steps.length} rows the server cannot read. The client can regenerate every one of those addresses from the token alone — and, without the key, so can nobody else.`,
+          `"${w}" is indexed as ${steps.length} sealed rows. Once the server receives the search token, it uses that token to regenerate the addresses. The posting decryption key stays with the client.`,
         ),
       );
     }
@@ -238,11 +237,10 @@ export function renderBuild(): HTMLElement {
 }
 
 /**
- * Which posting is mid-derivation, and how many are fully stored.
+ * Which posting is being inspected, and how many sealed rows are visible.
  *
  * After the three key-derivation steps, each posting takes two more: reveal
- * its address, then reveal its sealed value — and only that second step puts
- * the row into the server's store.
+ * its address, then reveal its sealed value and show the completed row.
  */
 export function builtPostings(
   cursor: number,
@@ -266,7 +264,7 @@ function valueRow(
     el('span', { class: 'value-label', text: label }),
     el('span', {
       class: `value-bytes${kind === 'token' && shown ? ' is-token' : ''}`,
-      text: shown ? value : '— not derived yet —',
+      text: shown ? value : '— hidden until its step —',
       title: shown ? value : '',
     }),
   );

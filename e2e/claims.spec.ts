@@ -11,6 +11,7 @@
  * A hardcoded expectation would still pass if the page computed nonsense
  * consistently; these do not.
  */
+import { createHmac } from 'node:crypto';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -91,15 +92,15 @@ test('exhibit 1: every keyword indexes to its own row count, and the 14 parts su
 
     const verdict = await text(page.locator('#build-verdict'));
     expect(verdict).toContain('INDEXED');
-    const rows = num(verdict, /is now (\d+) rows/, `row count for "${keyword}"`);
+    const rows = num(verdict, /is indexed as (\d+) sealed rows/, `row count for "${keyword}"`);
     expect(rows).toBeGreaterThan(0);
 
     // Three independent renderings of the same number, plus the actual DOM.
-    expect(verdict).toContain(`"${keyword}" is now ${rows} rows`);
+    expect(verdict).toContain(`"${keyword}" is indexed as ${rows} sealed rows`);
     expect(await text(page.locator('#build-status'))).toBe(
       `Done: "${keyword}" is indexed as ${rows} rows.`,
     );
-    expect(await text(ex.locator('.side-server caption'))).toBe(`${rows} of ${rows} rows stored`);
+    expect(await text(ex.locator('.side-server caption'))).toBe(`${rows} of ${rows} rows shown`);
     await expect(ex.locator('.side-server tbody tr')).toHaveCount(rows);
 
     sum += rows;
@@ -115,7 +116,7 @@ test('exhibit 1: every keyword indexes to its own row count, and the 14 parts su
   await expect(page.locator('#build-full-index tbody tr')).toHaveCount(stored);
 });
 
-test('exhibit 1: a row reaches the server only after its sealed value is derived', async ({
+test('exhibit 1: the stepper reveals the address before the sealed row', async ({
   page,
 }) => {
   const ex = exhibit(page, '#build-status');
@@ -123,31 +124,30 @@ test('exhibit 1: a row reaches the server only after its sealed value is derived
 
   const postings = num(
     await text(ex.locator('.side-server caption')),
-    /of (\d+) rows stored/,
+    /of (\d+) rows shown/,
     'posting count',
   );
   const steps = 3 + postings * 2;
 
-  // No verdict before the build finishes — the page must not claim INDEXED
-  // while postings are still pending.
+  // The summary appears only after the final saved step is revealed.
   await expect(page.locator('#build-verdict')).toBeEmpty();
   expect(await text(page.locator('#build-status'))).toBe(
-    `Ready to index "breach" — ${postings} documents contain it.`,
+    `Ready to inspect "breach" — ${postings} documents contain it.`,
   );
 
   for (let i = 0; i < 3; i++) await page.locator('#build-step').click();
   expect(await text(page.locator('#build-status'))).toBe(`Step 3 of ${steps}.`);
-  expect(await text(ex.locator('.side-server caption'))).toBe(`0 of ${postings} rows stored`);
-  await expect(ex.locator('.side-server tbody')).toContainText('nothing stored yet');
+  expect(await text(ex.locator('.side-server caption'))).toBe(`0 of ${postings} rows shown`);
+  await expect(ex.locator('.side-server tbody')).toContainText('no rows shown yet');
   await expect(page.locator('#build-verdict')).toBeEmpty();
 
-  // The address alone is not a stored row: the sealed value is still pending.
+  // The address is visible one step before its sealed row.
   await page.locator('#build-step').click();
-  expect(await text(ex.locator('.side-server caption'))).toBe(`0 of ${postings} rows stored`);
+  expect(await text(ex.locator('.side-server caption'))).toBe(`0 of ${postings} rows shown`);
   await expect(ex.locator('.side-client .value-row.is-pending')).toHaveCount(1);
 
   await page.locator('#build-step').click();
-  expect(await text(ex.locator('.side-server caption'))).toBe(`1 of ${postings} rows stored`);
+  expect(await text(ex.locator('.side-server caption'))).toBe(`1 of ${postings} rows shown`);
   await expect(ex.locator('.side-client .value-row.is-pending')).toHaveCount(0);
   await expect(ex.locator('.side-server tbody tr')).toHaveCount(1);
 
@@ -167,6 +167,18 @@ test('exhibit 2: the verdict, the client results, the access pattern and the led
   page,
 }) => {
   const ex = exhibit(page, '#search-outcome');
+  const build = exhibit(page, '#build-status');
+  await expect(build).toContainText('values already computed when the vault loaded');
+  await expect(page.locator('#build-full-index tbody tr')).toHaveCount(55);
+  await expect(build.locator('.side-server tbody')).toContainText('no rows shown yet');
+  await page.locator('#build-all').click();
+  await expect(page.locator('#build-verdict')).toContainText('the server receives the search token');
+  await expect(page.locator('#build-verdict')).toContainText('The posting decryption key stays with the client.');
+  const setupToken = await value(build, 'search token t').innerText();
+  const setupAddresses = await build.locator('.side-server tbody tr td:first-child').evaluateAll(
+    cells => cells.map(cell => cell.getAttribute('title')),
+  );
+
   await expect(ex).toContainText('These observations can help it infer the keyword');
   await page.locator('#search-input').fill('breach');
   await page.locator('#search-run').click();
@@ -205,6 +217,22 @@ test('exhibit 2: the verdict, the client results, the access pattern and the led
   expect(probes).toContain(`addr_${claimed}=`);
   expect(probes).toContain('(miss → stop)');
 
+  // Independently derive each server label from the displayed search token.
+  expect(await value(ex.locator('.side-client'), 'token sent').innerText()).toBe(setupToken);
+  const addressInput = Buffer.alloc(8);
+  addressInput.writeUInt32BE(4, 0);
+  for (let i = 0; i <= claimed; i++) {
+    addressInput.writeUInt32BE(i, 4);
+    const address = createHmac('sha256', Buffer.from(setupToken, 'hex'))
+      .update('crypto-lab/search-vault/v1/address').update(addressInput).digest('hex');
+    expect(probes).toContain(`addr_${i}=${address.slice(0, 8)}`);
+    if (i < claimed) expect(setupAddresses[i]).toBe(address);
+    else expect(setupAddresses).not.toContain(address);
+  }
+  await page.locator('#build-keyword').selectOption('salary');
+  await expect(page.locator('#build-verdict')).toBeEmpty();
+  await expect(build.locator('.side-server tbody')).toContainText('no rows shown yet');
+
   // And what went into the ledger.
   expect(await text(page.locator('#search-ledger h3'))).toBe('The server’s log — 1 queries observed');
   const row = page.locator('#search-ledger tbody tr');
@@ -212,7 +240,8 @@ test('exhibit 2: the verdict, the client results, the access pattern and the led
   expect(await text(row.locator('td').nth(2))).toBe(String(claimed));
   expect(await text(row.locator('td').nth(3))).toBe(claimedIds.join(' '));
   await expect(ex.locator('caption')).toContainText('matches returned by the index');
-  const scan = await new AxeBuilder({ page }).include('.split').include('#search-ledger')
+  await page.locator('#build-full-index summary').click();
+  const scan = await new AxeBuilder({ page }).include('.split').include('#search-ledger').include('#build-full-index')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });

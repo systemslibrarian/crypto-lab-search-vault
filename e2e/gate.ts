@@ -243,10 +243,10 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   // ── Exhibit 1 defaults ───────────────────────────────────────────────────
   await expect(page.locator('#build-keyword')).toHaveValue('breach');
   await expect(page.locator('#build-step')).toBeEnabled();
-  await expect(page.locator('#build-status')).toHaveText(/^Ready to index "breach"/);
+  await expect(page.locator('#build-status')).toHaveText(/^Ready to inspect "breach"/);
   // Nothing stored yet, and the verdict slot is empty until the build completes.
   await expect(page.locator('#build-verdict')).toBeEmpty();
-  await expect(page.getByText('nothing stored yet')).toBeVisible();
+  await expect(page.getByText('no rows shown yet')).toBeVisible();
 
   // ── Exhibit 2 defaults: a prefilled box and an EMPTY ledger ──────────────
   await expect(page.locator('#search-input')).toHaveValue('breach');
@@ -865,7 +865,7 @@ async function search(page: Page, keyword: string): Promise<void> {
  *  - THE BUILD IS STEPPED, NOT JUMPED. Exhibit 1's state machine has 3 + 2n
  *    substeps, and the interesting renderings are in the middle: a `.value-row`
  *    that is still `is-pending`, and the `tr.is-new` accent-tinted row that only
- *    exists while the store is still filling. Pressing "Build this keyword" goes
+ *    exists while the store is still filling. Pressing "Show all steps" goes
  *    straight past both, which is what the old drive did.
  *
  *  - EVERY VERDICT TONE. The four `.verdict-*` classes each paint their own ink
@@ -939,7 +939,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   // Changing the keyword resets the machine, which is the only route back to
   // step 0 with the disclosure still open.
   await page.selectOption('#build-keyword', 'salary');
-  await expect(page.locator('#build-status')).toHaveText(/^Ready to index "salary"/);
+  await expect(page.locator('#build-status')).toHaveText(/^Ready to inspect "salary"/);
   await expect(page.locator('#build-step')).toBeEnabled();
   await scanAt('build reset by changing keyword');
 
