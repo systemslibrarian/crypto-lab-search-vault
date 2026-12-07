@@ -620,6 +620,8 @@ test('exhibit 6: the per-search figure is the measured total over the measured r
   const readout = await text(page.locator('#compare-measurement'));
 
   expect(readout).toContain('cycles through 14 keywords');
+  expect(readout).toContain('local read of sealed document bodies');
+  expect(readout).toContain('Body decryption and the separate completeness check are outside this timing');
   expect(readout).toContain('no plaintext timing for comparison');
   const perSearch = Number(capture(readout, /([\d.]+) MS PER SEARCH/, 'per-search latency'));
   const runs = num(readout, /(\d+) real searches/, 'run count');
@@ -637,6 +639,7 @@ test('exhibit 6: the per-search figure is the measured total over the measured r
   await expect(page.locator('#search-ledger tbody tr')).toHaveCount(before + runs);
   const comparison = exhibit(page, '#compare-measurement');
   await expect(comparison.getByRole('columnheader', { name: 'Path ORAM (example)' })).toBeVisible();
+  await expect(comparison.getByRole('row', { name: /Client state/ })).toContainText('a checkpoint for each indexed query');
   await expect(comparison).toContainText('reads and rewrites a root-to-leaf path');
   await expect(comparison).toContainText('Round-trip counts depend on the implementation');
   await expect(comparison).toContainText('A recursive design can store the map in smaller ORAMs');

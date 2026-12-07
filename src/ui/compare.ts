@@ -44,15 +44,15 @@ export function renderCompare(): HTMLElement {
     ],
     [
       'Round trips',
-      'One (plus the fetch of matching documents).',
+      'The simulation performs a token lookup followed by a document retrieval. It makes no network requests for the search.',
       'The basic Path ORAM access reads the path, then writes it back. Round-trip counts depend on the implementation and how the position map is stored.',
       'A simple evaluation can use one request and reply. Ciphertext size depends on the scheme and parameters.',
     ],
     [
       'Client state',
-      'Just the keys.',
+      'Session keys for ordinary search. The separate integrity check also keeps a checkpoint for each indexed query.',
       'The basic client keeps a stash and a position map with one entry per block. A recursive design can store the map in smaller ORAMs and reduce client storage.',
-      'Just the keys.',
+      'Depends on the protocol. The party decrypting the result keeps a secret key.',
     ],
     [
       'Where it breaks',
@@ -150,8 +150,8 @@ export function renderCompare(): HTMLElement {
           'info',
           '⏱',
           `${(total / runs).toFixed(2)} MS PER SEARCH`,
-          `${runs} real searches — token derivation, index probing, AES-GCM posting decryption and document fetch — in ${total.toFixed(0)} ms total, in this browser. The workload cycles through ${KEYWORDS.length} keywords in order. ` +
-            'The mean includes the in-page log updates. There is no plaintext timing for comparison. The 50 queries were recorded in the server’s log.',
+          `${runs} real searches — token derivation, index probing, AES-GCM posting decryption and a local read of sealed document bodies — in ${total.toFixed(0)} ms total, in this browser. The workload cycles through ${KEYWORDS.length} keywords in order. ` +
+            'The mean includes in-page log updates. Body decryption and the separate completeness check are outside this timing. There is no plaintext timing for comparison. The 50 queries were recorded in the server’s log.',
         ),
       );
     } catch {
