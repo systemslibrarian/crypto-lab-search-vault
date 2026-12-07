@@ -35,6 +35,29 @@ test('query integrity: a local decrypt refusal retires any success', async ({ pa
   await expect(result).not.toContainText('MATCHES RETAINED SNAPSHOT');
 });
 
+test('query integrity: a checkpoint calculation error reports an incomplete check and allows retry', async ({ page }) => {
+  await page.locator('#search-input').fill('breach');
+  const testAnswer = page.getByRole('button', { name: 'Test the answer' });
+  const result = page.getByRole('status', { name: 'Query integrity result' });
+
+  await testAnswer.click();
+  await expect(result).toContainText('All 4 returned postings authenticated');
+  await page.evaluate(() => {
+    const digest = crypto.subtle.digest.bind(crypto.subtle);
+    crypto.subtle.digest = async () => {
+      crypto.subtle.digest = digest;
+      throw new DOMException('Classroom digest failure', 'OperationError');
+    };
+  });
+
+  await testAnswer.click();
+  await expect(result).toContainText('The answer check could not finish');
+  await expect(result).not.toContainText('MATCHES RETAINED SNAPSHOT');
+
+  await testAnswer.click();
+  await expect(result).toContainText('All 4 returned postings authenticated');
+});
+
 test('query integrity: omission stays individually authentic but fails completeness', async ({ page }) => {
   await page.locator('#search-input').fill('breach');
   await page.locator('#integrity-mode').selectOption('omit');

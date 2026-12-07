@@ -340,9 +340,15 @@ export function renderSearch(): HTMLElement {
       }
 
       const mode = integrityMode.value as QueryReplyMode;
-      const { verification, individualAuthentication, returnedIds } =
-        await runIntegrityTrial(keyword, mode);
-      if (version !== integrityVersion) return;
+      integrityResult.textContent = 'Checking the selected answer…';
+      const trial = await runIntegrityTrial(keyword, mode).catch(() => {
+        if (version === integrityVersion) {
+          integrityResult.textContent = 'The answer check could not finish. Try “Test the answer” again.';
+        }
+        return null;
+      });
+      if (!trial || version !== integrityVersion) return;
+      const { verification, individualAuthentication, returnedIds } = trial;
 
       if (individualAuthentication === 'failed' && verification.reason !== 'digest-mismatch') {
         const checkpointStatus = verification.ok
