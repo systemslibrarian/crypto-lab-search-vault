@@ -191,7 +191,7 @@ export function renderSearch(): HTMLElement {
           )
         : el('p', {
             class: 'side-note',
-            text: 'The client asked for a keyword the index does not contain. The server found no label and returned nothing — it cannot tell an absent keyword from a wrong key.',
+            text: 'The first address derived from the search token had no entry. The server returned zero postings, so the client had no posting ciphertext to authenticate.',
           }),
     );
 
@@ -265,7 +265,7 @@ export function renderSearch(): HTMLElement {
           'info',
           'ℹ',
           'NO MATCH',
-          `The token had no indexed label, so the server returned nothing. It saw this token and a zero result count. It can recognize the same token on a later search. "${keyword}" is not one of the ${KEYWORDS.length} indexed keywords.`,
+          `The token’s first index probe missed, so the server returned nothing. It observed this token and a zero result count. It can recognize a repeat. The browser’s classroom vocabulary identifies "${keyword}" as outside the ${KEYWORDS.length} indexed keywords.`,
         ),
       );
     }
@@ -348,6 +348,7 @@ export function renderSearch(): HTMLElement {
         return null;
       });
       if (!trial || version !== integrityVersion) return;
+      clear(integrityResult);
       const { verification, individualAuthentication, returnedIds } = trial;
 
       if (individualAuthentication === 'failed' && verification.reason !== 'digest-mismatch') {

@@ -14,6 +14,7 @@ test('query integrity: the honest current answer verifies', async ({ page }) => 
   const result = page.locator('#integrity-result');
   await expect(result).toContainText('MATCHES RETAINED SNAPSHOT');
   await expect(result).toContainText('returned postings authenticated');
+  await expect(result).not.toContainText('Checking the selected answer');
   await expect(result).toContainText('Confirm freshness against a trusted current checkpoint.');
   const scan = await new AxeBuilder({ page }).include('#integrity-lab')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();

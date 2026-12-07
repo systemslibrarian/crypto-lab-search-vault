@@ -256,13 +256,13 @@ test('exhibit 2: a keyword outside the index reaches the miss path and names the
   const outcome = page.locator('#search-outcome');
   await expect(outcome).toContainText('NO MATCH');
   const verdict = await text(outcome);
-  expect(verdict).toContain('"unicorn" is not one of the 14 indexed keywords');
+  expect(verdict).toContain('classroom vocabulary identifies "unicorn" as outside the 14 indexed keywords');
   expect(verdict).toContain('the server returned nothing');
 
   // The failure state is reflected on both sides, not just in the headline.
   await expect(ex.locator('.side-client h4')).toHaveText('No results');
   await expect(ex.locator('.side-client')).toContainText(
-    'it cannot tell an absent keyword from a wrong key',
+    'the client had no posting ciphertext to authenticate',
   );
   await expect(ex.locator('.side-client')).not.toContainText('authenticated under AES-GCM');
   expect(await text(value(ex.locator('.side-server'), 'result size'))).toBe('0 documents');
