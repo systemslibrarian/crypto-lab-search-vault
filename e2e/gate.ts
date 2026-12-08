@@ -251,7 +251,7 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   // ── Exhibit 2 defaults: a prefilled box and an EMPTY ledger ──────────────
   await expect(page.locator('#search-input')).toHaveValue('breach');
   await expect(page.locator('#search-outcome')).toBeEmpty();
-  await expect(page.getByText('No queries observed yet.')).toBeVisible();
+  await expect(page.getByText('No ordinary searches logged yet.')).toBeVisible();
 
   // ── Exhibit 3: no observations, so one verdict and no charts ─────────────
   await expect(page.getByText('NOT ENOUGH OBSERVED YET')).toBeVisible();
@@ -1145,7 +1145,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   // branch worth measuring is the one where a stale readout could survive next
   // to an emptied panel.
   await page.locator('#search-clear').click();
-  await expect(page.getByText('No queries observed yet.')).toBeVisible();
+  await expect(page.getByText('No ordinary searches logged yet.')).toBeVisible();
   await expect(page.getByText('NOT ENOUGH OBSERVED YET')).toBeVisible();
   await expect(page.locator('#attack-result')).toContainText('Press “Run the attack”');
   await expect(page.locator('#challenge-check')).toBeDisabled();

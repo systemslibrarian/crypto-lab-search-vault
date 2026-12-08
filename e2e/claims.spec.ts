@@ -255,7 +255,7 @@ test('exhibit 2: the verdict, the client results, the access pattern and the led
   await expect(row).toHaveCount(1);
   expect(await text(row.locator('td').nth(2))).toBe(String(claimed));
   expect(await text(row.locator('td').nth(3))).toBe(claimedIds.join(' '));
-  await expect(ex.locator('caption')).toContainText('matches returned by the index');
+  await expect(ex.locator('caption')).toContainText('document IDs the server supplied during ordinary searches');
   await page.locator('#build-full-index summary').click();
   const scan = await new AxeBuilder({ page }).include('.split').include('#search-ledger').include('#build-full-index')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
@@ -302,7 +302,7 @@ test('exhibit 2: an empty query is refused and never reaches the server', async 
   await expect(page.locator('#search-outcome')).toContainText('NOTHING TO SEARCH');
   expect(await text(page.locator('#search-outcome'))).toContain('Type a keyword');
   expect(await text(page.locator('#search-ledger h3'))).toBe('The server’s log — 0 queries observed');
-  await expect(page.locator('#search-ledger')).toContainText('No queries observed yet.');
+  await expect(page.locator('#search-ledger')).toContainText('No ordinary searches logged yet.');
 });
 
 test('exhibit 2: clearing the log empties it and retires every verdict drawn from it', async ({
@@ -321,7 +321,7 @@ test('exhibit 2: clearing the log empties it and retires every verdict drawn fro
   await page.locator('#search-clear').click();
 
   expect(await text(page.locator('#search-ledger h3'))).toBe('The server’s log — 0 queries observed');
-  await expect(page.locator('#search-ledger')).toContainText('No queries observed yet.');
+  await expect(page.locator('#search-ledger')).toContainText('No ordinary searches logged yet.');
   await expect(page.locator('#search-ledger tbody tr')).toHaveCount(0);
   await expect(page.locator('#leak-summary')).toContainText('NOT ENOUGH OBSERVED YET');
   await expect(page.locator('#challenge-board')).toContainText('Nothing to work with yet');

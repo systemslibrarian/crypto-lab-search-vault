@@ -108,8 +108,7 @@ export function renderSearch(): HTMLElement {
       'p',
       { class: 'honesty' },
       'Real, not simulated: the server holds no client key and receives an opaque token. Observations across queries can still reveal the keyword. ' +
-        'Its ledger is written by the same function that answers the query, so it records the query observations that this model gives an ' +
-        'honest-but-curious server.',
+        'The search log is written when ordinary searches reach the document-fetch step.',
     ),
   );
 
@@ -277,8 +276,12 @@ export function renderSearch(): HTMLElement {
     clear(ledgerSlot);
     const observations = getState().server.observations();
     ledgerSlot.append(el('h3', { text: `The server’s log — ${observations.length} queries observed` }));
+    ledgerSlot.append(el('p', {
+      class: 'note',
+      text: 'This log records ordinary searches when the client requests document bodies, including empty requests after a miss. Test the answer sends a token and retrieves postings without fetching document bodies. That request reaches the server but creates no row here.',
+    }));
     if (observations.length === 0) {
-      ledgerSlot.append(el('p', { class: 'note', text: 'No queries observed yet.' }));
+      ledgerSlot.append(el('p', { class: 'note', text: 'No ordinary searches logged yet.' }));
       return;
     }
     ledgerSlot.append(
@@ -287,7 +290,7 @@ export function renderSearch(): HTMLElement {
         el(
           'table',
           { class: 'data' },
-          el('caption', {}, 'The log records the token and the matches returned by the index. It contains no plaintext keyword.'),
+          el('caption', {}, 'The log records the token and the document IDs the server supplied during ordinary searches. It contains no plaintext keyword.'),
           el(
             'thead',
             {},

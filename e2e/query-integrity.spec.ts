@@ -157,3 +157,23 @@ test('an integrity check that finishes after an edit stays retired', async ({ pa
   await expect(page.locator('body')).toHaveAttribute('data-old-trial-finished', 'true');
   await expect(delayed).not.toContainText('MATCHES RETAINED SNAPSHOT');
 });
+
+test('the search ledger explains why an answer check creates no fetch row', async ({ page }) => {
+  const input = page.getByLabel('Keyword to search');
+  await input.fill('breach');
+  const ledger = page.locator('#search-ledger');
+  const scope = ledger.getByText('Test the answer sends a token and retrieves postings without fetching document bodies.', { exact: false });
+  await page.getByRole('button', { name: 'Test the answer' }).click();
+  await expect(page.locator('#integrity-result')).toContainText('All 4 returned postings authenticated');
+  await expect(ledger.locator('h3')).toContainText('0 queries observed');
+  await expect(scope).toBeVisible();
+
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await expect(ledger.locator('h3')).toContainText('1 queries observed');
+  await expect(ledger.getByRole('table').locator('tbody tr')).toHaveCount(1);
+  await expect(ledger.getByRole('table')).toContainText('d02 d13 d15 d22');
+  await expect(scope).toBeVisible();
+  const scan = await new AxeBuilder({ page }).include('#search-ledger')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
