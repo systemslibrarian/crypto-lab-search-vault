@@ -66,7 +66,13 @@ export function renderScope(): HTMLElement {
     el(
       'ul',
       { class: 'nongoals' },
-      el('li', {}, el('strong', { text: 'Dynamic SSE with forward and backward privacy. ' }), 'This index is static — built once, never updated. Adding documents later leaks whether a new document matches an old query unless the scheme is designed to prevent it, which is what forward privacy means.'),
+      el(
+        'li', {},
+        el('strong', { text: 'Dynamic SSE with forward and backward privacy. ' }),
+        'This static index supports neither insertions nor deletions. Forward privacy limits how the server can link an update to earlier searches at update time. Backward privacy limits what later searches can reveal about deleted matches. The allowed metadata depends on the scheme, and deletion cannot take back observations the server has already made. See ',
+        el('a', { href: 'https://acmccs.github.io/papers/p1465-bostA.pdf#page=4', text: 'Bost, Minaud and Ohrimenko, §§4.1–4.2' }),
+        '.',
+      ),
       el('li', {}, el('strong', { text: 'Boolean queries beyond two-term conjunctions. ' }), 'The OXT lesson accepts exactly two known, distinct terms joined by AND. OR, NOT, parentheses, ranked results, three-or-more terms, and dynamic updates are not implemented. The original OXT work supports a broader class than this bounded adapter.'),
       el('li', {}, el('strong', { text: 'CryptDB-style encrypted SQL. ' }), 'No query rewriting, no order-preserving or deterministic column encryption — a different design with a different, larger leakage surface.'),
       el('li', {}, el('strong', { text: 'Volume-hiding SSE. ' }), 'This direct search exposes the actual result count and the number of index probes. Making only the reply the same size would leave the probe count visible to the search server. A volume-hiding design has to account for the server’s observations as well as reply size.'),
@@ -82,7 +88,7 @@ export function renderScope(): HTMLElement {
       el(
         'ul',
         { class: 'nongoals' },
-        el('li', {}, 'Address derivation is already keyed by a per-keyword token and a counter — a forward-private scheme adds a per-update state to that derivation, which is the marked seam in the client.'),
+        el('li', {}, 'The static index derives addresses from a per-keyword token and a posting counter. A dynamic design would need new rules for updates and for what old search tokens can reveal. Rotating a counter alone does not establish either property.'),
         el('li', {}, 'The server’s ledger is a list of observations; a volume-hiding variant changes what goes into it rather than how it is read, so the leakage views survive unchanged.'),
         el('li', {}, 'The attack takes a co-occurrence matrix and a candidate list. A different leakage-abuse attack (for instance the CGPR attack on partially known documents) drops into the same interface.'),
       ),

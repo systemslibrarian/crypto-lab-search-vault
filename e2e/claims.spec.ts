@@ -76,6 +76,22 @@ test('search leakage captions distinguish inference from a unique label', async 
   expect(scan.violations).toEqual([]);
 });
 
+test('the scope distinguishes dynamic update privacy from the static search', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const selector = 'section[aria-labelledby="h-what-is-real-here-and-what-this-does-not-prove"]';
+  const scope = page.locator(selector);
+  const item = scope.getByRole('listitem').filter({ hasText: 'Dynamic SSE with forward and backward privacy' });
+  await expect(item).toContainText('supports neither insertions nor deletions');
+  await expect(item).toContainText('link an update to earlier searches at update time');
+  await expect(item).toContainText('later searches can reveal about deleted matches');
+  await expect(item.getByRole('link', { name: 'Bost, Minaud and Ohrimenko, §§4.1–4.2' })).toHaveAttribute('href', 'https://acmccs.github.io/papers/p1465-bostA.pdf#page=4');
+  await scope.getByText('Where this would grow next (extension seams)', { exact: true }).click();
+  await expect(scope).toContainText('Rotating a counter alone does not establish either property');
+  const scan = await new AxeBuilder({ page }).include(selector)
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('exhibit 1: every keyword indexes to its own row count, and the 14 parts sum to the store', async ({
   page,
 }) => {
