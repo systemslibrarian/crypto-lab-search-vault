@@ -32,7 +32,7 @@ export function renderCompare(): HTMLElement {
   const rows: Array<[string, string, string, string]> = [
     [
       'What the server learns per query',
-      'The search token (linkable across repeats), the result size, and exactly which documents matched.',
+      'The search token (linkable across repeats), the result size, and the opaque identifiers of the fetched documents. The server does not receive the decrypted titles or bodies.',
       'Path ORAM hides which logical address was accessed in its server model. Access count and timing can remain visible.',
       'FHE protects the encrypted values. The evaluator can still see metadata such as when it runs, ciphertext sizes and the public computation it applies.',
     ],
@@ -56,7 +56,7 @@ export function renderCompare(): HTMLElement {
     ],
     [
       'Where it breaks',
-      'Leakage-abuse attacks — the ones you just ran.',
+      'Repeated tokens and overlapping result identifiers can support inference.',
       'Path ORAM compares logical request sequences of equal length. The definition leaves request timing and the number of requests outside that protection.',
       'Cost depends on the evaluated circuit and parameters. Ordinary correctness assumes honest evaluation.',
     ],

@@ -608,6 +608,23 @@ test('exhibit 5: with nothing observed the board refuses and its buttons are dis
 // Exhibit 6 — the measured cost
 // ---------------------------------------------------------------------------
 
+test('the comparison separates matching identifiers from decrypted documents', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('./');
+  const table = page.getByRole('table', { name: 'Qualitative comparison. The timer measures only the SSE workload in this browser.' });
+  const row = table.getByRole('row', { name: /^What the server learns per query/ });
+  const sse = row.getByRole('cell').first();
+  await expect(sse).toContainText('opaque identifiers of the fetched documents');
+  await expect(sse).toContainText('The server does not receive the decrypted titles or bodies');
+  await expect(table.getByRole('row', { name: /^Where it breaks/ }).getByRole('cell').first())
+    .toContainText('Repeated tokens and overlapping result identifiers can support inference.');
+  const accessibility = await new AxeBuilder({ page })
+    .include('#compare-measurement, table')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  expect(accessibility.violations).toEqual([]);
+});
+
 test('exhibit 6: the per-search figure is the measured total over the measured runs', async ({
   page,
 }) => {
