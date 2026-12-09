@@ -236,10 +236,11 @@ body {
   align-items: center;
   justify-content: center;
 }
-#app button:hover:not(:disabled) {
+#app button:hover:not(:disabled):not([aria-disabled='true']) {
   border-color: var(--accent-text);
 }
-#app button:disabled {
+#app button:disabled,
+#app #search-run-all[aria-disabled='true'] {
   cursor: not-allowed;
   color: var(--text-dim);
   border-style: dashed;

@@ -428,11 +428,12 @@ export function renderSearch(): HTMLElement {
     if ((e as KeyboardEvent).key === 'Enter') void doSearch(input.value);
   });
   allBtn.addEventListener('click', () => {
-    if (allBtn.disabled) return;
+    if (allBtn.getAttribute('aria-disabled') === 'true') return;
     const version = ++searchVersion;
     const signal = currentLedgerSignal();
     clearSearchResult();
-    allBtn.disabled = true;
+    outcome.textContent = `Searching all ${KEYWORDS.length} indexed keywords…`;
+    allBtn.setAttribute('aria-disabled', 'true');
     allBtn.setAttribute('aria-busy', 'true');
     void runAllQueries(signal).then(() => {
       if (version === searchVersion) {
@@ -444,7 +445,7 @@ export function renderSearch(): HTMLElement {
         outcome.textContent = 'The batch did not complete. Try again.';
       }
     }).finally(() => {
-      allBtn.disabled = false;
+      allBtn.removeAttribute('aria-disabled');
       allBtn.removeAttribute('aria-busy');
     });
   });

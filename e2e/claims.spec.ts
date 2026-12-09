@@ -735,8 +735,15 @@ test('exhibit 2: clearing the ledger retires a batch that was still on its first
 
   const batch = page.locator('#search-run-all');
   const ledger = page.locator('#search-ledger');
-  await batch.click();
+  await batch.focus();
+  await page.keyboard.press('Enter');
   await expect(page.locator('#finish-query')).toBeAttached();
+  await expect(batch).toBeFocused();
+  await expect(batch).toBeDisabled();
+  await expect(batch).toHaveAttribute('aria-busy', 'true');
+  await expect(page.locator('#search-outcome')).toContainText('Searching all 14 indexed keywords');
+  await page.keyboard.press('Enter');
+  await expect(ledger.locator('h3')).toHaveText('The server’s log — 0 queries observed');
   await page.locator('#search-clear').click();
   await page.locator('#finish-query').evaluate((marker: HTMLElement) => {
     marker.click();
