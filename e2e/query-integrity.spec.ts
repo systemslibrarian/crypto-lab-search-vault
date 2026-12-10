@@ -117,7 +117,9 @@ test('editing the keyword or server behavior retires the old verdict', async ({ 
 
 test('the once-per-keyword batch logs each token exactly once', async ({ page }) => {
   await page.locator('#search-run-all').click();
-  await expect(page.locator('#search-outcome')).toContainText('BATCH COMPLETE');
+  const outcome = page.locator('#search-outcome');
+  await expect(outcome).toContainText('BATCH COMPLETE');
+  await expect(outcome).not.toContainText('Searching all');
   const tokens = await page.locator('#search-ledger tbody tr td:nth-child(2)')
     .evaluateAll(cells => cells.map(cell => cell.getAttribute('title')));
   expect(tokens).toHaveLength(14);

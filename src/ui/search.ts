@@ -437,7 +437,7 @@ export function renderSearch(): HTMLElement {
     allBtn.setAttribute('aria-busy', 'true');
     void runAllQueries(signal).then(() => {
       if (version === searchVersion) {
-        outcome.append(verdict('info', 'ℹ', 'BATCH COMPLETE',
+        outcome.replaceChildren(verdict('info', 'ℹ', 'BATCH COMPLETE',
           `Searched each of the ${KEYWORDS.length} indexed keywords once. The server log lists the results.`));
       }
     }).catch(() => {
