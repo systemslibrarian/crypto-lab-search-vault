@@ -329,6 +329,11 @@ test('the search reports a logged query separately from a local body check failu
   await expect(page.locator('body')).toHaveAttribute('data-body-check-pending', 'true');
   await expect(result).toHaveText('Searching for “breach”…');
   await expect(run).toBeFocused();
+  await expect(run).toHaveAttribute('aria-busy', 'true');
+  const batch = page.locator('#search-run-all');
+  await expect(batch).toBeDisabled();
+  await batch.evaluate((button: HTMLButtonElement) => button.click());
+  await expect(result).toHaveText('Searching for “breach”…');
   await expect(ledger.locator('tbody tr')).toHaveCount(1);
   await page.evaluate(() => window.dispatchEvent(new Event('complete-body-check')));
   await expect(result).toContainText('The server logged this query');
@@ -825,4 +830,51 @@ test('the introduction explains when matching results leave keywords ambiguous',
   const { violations } = await new AxeBuilder({ page }).include('.intro-panel')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations).toEqual([]);
+});
+
+test('ordinary search controls admit one operation and preserve a batch through draft edits', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.evaluate(() => {
+    const sign = crypto.subtle.sign.bind(crypto.subtle);
+    crypto.subtle.sign = async (...args) => {
+      crypto.subtle.sign = sign;
+      document.body.dataset.searchPaused = 'true';
+      await new Promise<void>(resolve => document.addEventListener('resume-search', () => resolve(), { once: true }));
+      return sign(...args);
+    };
+  });
+
+  const one = page.locator('#search-run');
+  const all = page.locator('#search-run-all');
+  const input = page.getByLabel('Keyword to search');
+  const outcome = page.getByRole('status', { name: 'Search outcome' });
+  const rows = page.locator('#search-ledger tbody tr');
+
+  await all.press('Enter');
+  await expect(page.locator('body')).toHaveAttribute('data-search-paused', 'true');
+  await expect(all).toBeFocused();
+  await expect(all).toHaveAttribute('aria-busy', 'true');
+  await input.fill('audit');
+  await input.press('Enter');
+  await one.press('Enter');
+  await expect(outcome).toHaveText('Searching all 14 indexed keywords…');
+  await expect(one).toBeDisabled();
+  await expect(all).toBeDisabled();
+  await expect(rows).toHaveCount(0);
+
+  await page.evaluate(() => document.dispatchEvent(new Event('resume-search')));
+  await expect(outcome).toContainText('BATCH COMPLETE');
+  await expect(rows).toHaveCount(KEYWORD_COUNT);
+  const tokens = await rows.locator('td:nth-child(2)')
+    .evaluateAll(cells => cells.map(cell => cell.getAttribute('title')));
+  expect(new Set(tokens.filter(Boolean)).size).toBe(KEYWORD_COUNT);
+
+  await one.press('Enter');
+  await expect(outcome).toContainText('ANSWERED — AND OBSERVED');
+  await expect(outcome).toContainText('"audit"');
+  await expect(rows).toHaveCount(KEYWORD_COUNT + 1);
+  await expect(one).toBeFocused();
+  const scan = await new AxeBuilder({ page }).include('#search-input').include('#search-outcome')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
 });

@@ -240,6 +240,7 @@ body {
   border-color: var(--accent-text);
 }
 #app button:disabled,
+#app #search-run[aria-disabled='true'],
 #app #search-run-all[aria-disabled='true'] {
   cursor: not-allowed;
   color: var(--text-dim);

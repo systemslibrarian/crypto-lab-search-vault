@@ -114,6 +114,17 @@ export function renderSearch(): HTMLElement {
 
   let searchVersion = 0;
   let integrityVersion = 0;
+  let activeSearch: 'single' | 'batch' | null = null;
+
+  function setActiveSearch(active: typeof activeSearch): void {
+    activeSearch = active;
+    for (const [operation, button] of [['single', searchBtn], ['batch', allBtn]] as const) {
+      if (active) button.setAttribute('aria-disabled', 'true');
+      else button.removeAttribute('aria-disabled');
+      if (active === operation) button.setAttribute('aria-busy', 'true');
+      else button.removeAttribute('aria-busy');
+    }
+  }
 
   function clearSearchResult(): void {
     clear(clientSide);
@@ -423,24 +434,37 @@ export function renderSearch(): HTMLElement {
     })();
   });
 
-  searchBtn.addEventListener('click', () => void doSearch(input.value));
+  async function searchCurrentKeyword(): Promise<void> {
+    if (activeSearch) return;
+    setActiveSearch('single');
+    try {
+      await doSearch(input.value);
+    } finally {
+      setActiveSearch(null);
+    }
+  }
+
+  searchBtn.addEventListener('click', () => void searchCurrentKeyword());
   input.addEventListener('input', () => {
-    searchVersion++;
-    clearSearchResult();
+    // Editing a draft retires a single-keyword result. A batch uses
+    // the indexed vocabulary, so it keeps its own progress and result.
+    if (activeSearch !== 'batch') {
+      searchVersion++;
+      clearSearchResult();
+    }
     retireIntegrity();
   });
   integrityMode.addEventListener('change', retireIntegrity);
   input.addEventListener('keydown', (e) => {
-    if ((e as KeyboardEvent).key === 'Enter') void doSearch(input.value);
+    if ((e as KeyboardEvent).key === 'Enter') void searchCurrentKeyword();
   });
   allBtn.addEventListener('click', () => {
-    if (allBtn.getAttribute('aria-disabled') === 'true') return;
+    if (activeSearch) return;
     const version = ++searchVersion;
     const signal = currentLedgerSignal();
     clearSearchResult();
     outcome.textContent = `Searching all ${KEYWORDS.length} indexed keywords…`;
-    allBtn.setAttribute('aria-disabled', 'true');
-    allBtn.setAttribute('aria-busy', 'true');
+    setActiveSearch('batch');
     void runAllQueries(signal).then(() => {
       if (version === searchVersion) {
         outcome.replaceChildren(verdict('info', 'ℹ', 'BATCH COMPLETE',
@@ -451,8 +475,7 @@ export function renderSearch(): HTMLElement {
         outcome.textContent = 'The batch did not complete. Try again.';
       }
     }).finally(() => {
-      allBtn.removeAttribute('aria-disabled');
-      allBtn.removeAttribute('aria-busy');
+      setActiveSearch(null);
     });
   });
   clearBtn.addEventListener('click', () => {
