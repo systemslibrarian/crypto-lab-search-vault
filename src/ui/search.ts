@@ -139,7 +139,10 @@ export function renderSearch(): HTMLElement {
 
     const { keys } = getState();
     const signal = currentLedgerSignal();
+    let logged = false;
+    outcome.textContent = `Searching for “${keyword}”…`;
     const evidence = await runSearch(keyword, signal).then(async ({ token, ids, documents }) => {
+      logged = true;
       const probes: string[] = [];
       for (let i = 0; i <= ids.length; i++) probes.push(toHex(await addressFor(token, i)));
       const docs = await Promise.all(
@@ -148,12 +151,15 @@ export function renderSearch(): HTMLElement {
       return { token, ids, docs, probes };
     }).catch(() => {
       if (!signal.aborted && version === searchVersion) {
-        outcome.textContent = 'The search did not complete. Try again.';
+        outcome.textContent = logged
+          ? 'The server logged this query, but the client could not finish checking the results. No decrypted results are shown. Try again.'
+          : 'The search did not complete. Try again.';
       }
       return null;
     });
 
     if (!evidence || signal.aborted || version !== searchVersion) return;
+    clear(outcome);
     const { token, ids, docs, probes } = evidence;
     clientSide.append(
       el(

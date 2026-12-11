@@ -305,6 +305,44 @@ test('exhibit 2: an empty query is refused and never reaches the server', async 
   await expect(page.locator('#search-ledger')).toContainText('No ordinary searches logged yet.');
 });
 
+test('the search reports a logged query separately from a local body check failure', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.evaluate(() => {
+    const decrypt = crypto.subtle.decrypt.bind(crypto.subtle);
+    crypto.subtle.decrypt = async (...args) => {
+      const algorithm = args[0];
+      if (typeof algorithm !== 'string' && algorithm.name === 'AES-GCM' && !('additionalData' in algorithm)) {
+        crypto.subtle.decrypt = decrypt;
+        await new Promise<void>((resolve) => {
+          window.addEventListener('complete-body-check', () => resolve(), { once: true });
+          document.body.dataset.bodyCheckPending = 'true';
+        });
+        throw new DOMException('Controlled body-check failure', 'OperationError');
+      }
+      return decrypt(...args);
+    };
+  });
+  const run = page.locator('#search-run');
+  const result = page.getByRole('status', { name: 'Search outcome' });
+  const ledger = page.locator('#search-ledger');
+  await run.press('Enter');
+  await expect(page.locator('body')).toHaveAttribute('data-body-check-pending', 'true');
+  await expect(result).toHaveText('Searching for “breach”…');
+  await expect(run).toBeFocused();
+  await expect(ledger.locator('tbody tr')).toHaveCount(1);
+  await page.evaluate(() => window.dispatchEvent(new Event('complete-body-check')));
+  await expect(result).toContainText('The server logged this query');
+  await expect(result).toContainText('No decrypted results are shown');
+  await expect(result).not.toContainText('ANSWERED');
+  await expect(ledger.locator('tbody tr')).toHaveCount(1);
+  const scan = await new AxeBuilder({ page }).include('#search-outcome')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+  await run.press('Enter');
+  await expect(result).toContainText('ANSWERED — AND OBSERVED');
+  await expect(ledger.locator('tbody tr')).toHaveCount(2);
+});
+
 test('exhibit 2: clearing the log empties it and retires every verdict drawn from it', async ({
   page,
 }) => {
