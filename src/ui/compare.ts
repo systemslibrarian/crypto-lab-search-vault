@@ -123,6 +123,7 @@ export function renderCompare(): HTMLElement {
   );
 
   let completedBatch: AbortSignal | undefined;
+  let timing = false;
   onChange(() => {
     if (!completedBatch?.aborted) return;
     completedBatch = undefined;
@@ -130,12 +131,13 @@ export function renderCompare(): HTMLElement {
   });
 
   measureBtn.addEventListener('click', async () => {
-    if (measureBtn.disabled) return;
-    const hadFocus = document.activeElement === measureBtn;
+    if (timing) return;
     const runs = 50;
     const signal = currentLedgerSignal();
     completedBatch = undefined;
-    measureBtn.disabled = true;
+    timing = true;
+    measureBtn.setAttribute('aria-disabled', 'true');
+    measureBtn.setAttribute('aria-busy', 'true');
     measurement.textContent = 'Timing 50 searches. Please wait.';
     try {
       const started = performance.now();
@@ -159,8 +161,9 @@ export function renderCompare(): HTMLElement {
         ? 'The timing batch ended when the server log was cleared.'
         : 'The timing batch did not complete. Run it again for a new measurement.';
     } finally {
-      measureBtn.disabled = false;
-      if (hadFocus && document.activeElement === document.body) measureBtn.focus();
+      timing = false;
+      measureBtn.removeAttribute('aria-disabled');
+      measureBtn.removeAttribute('aria-busy');
     }
   });
 

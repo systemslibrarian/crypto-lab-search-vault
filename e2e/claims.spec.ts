@@ -685,13 +685,16 @@ test('exhibit 6: the per-search figure is the measured total over the measured r
     control.click();
     control.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     return {
-      disabled: control.disabled,
+      disabled: control.getAttribute('aria-disabled'),
+      busy: control.getAttribute('aria-busy'),
+      focused: document.activeElement === control,
       status: document.getElementById('compare-measurement')?.textContent,
     };
   });
-  expect(start).toEqual({ disabled: true, status: 'Timing 50 searches. Please wait.' });
+  expect(start).toEqual({ disabled: 'true', busy: 'true', focused: true, status: 'Timing 50 searches. Please wait.' });
   await expect(page.locator('#compare-measurement')).toContainText('MS PER SEARCH');
   await expect(button).toBeEnabled();
+  await expect(button).not.toHaveAttribute('aria-busy', 'true');
   await expect(button).toBeFocused();
   const readout = await text(page.locator('#compare-measurement'));
 

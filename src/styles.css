@@ -241,7 +241,8 @@ body {
 }
 #app button:disabled,
 #app #search-run[aria-disabled='true'],
-#app #search-run-all[aria-disabled='true'] {
+#app #search-run-all[aria-disabled='true'],
+#app #compare-measure[aria-disabled='true'] {
   cursor: not-allowed;
   color: var(--text-dim);
   border-style: dashed;
@@ -252,7 +253,8 @@ body {
   color: var(--ink-on-accent);
   font-weight: 600;
 }
-#app button.primary:disabled {
+#app button.primary:disabled,
+#app #compare-measure[aria-disabled='true'] {
   background-color: var(--surface-2);
   border-color: var(--border);
   color: var(--text-dim);
