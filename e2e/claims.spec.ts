@@ -159,6 +159,17 @@ test('exhibit 1: the stepper reveals the address before the sealed row', async (
 
   // The address is visible one step before its sealed row.
   await page.locator('#build-step').click();
+  await expect(ex).toContainText('crypto-lab/search-vault/v1/');
+  await expect(ex).toContainText('four-byte big-endian byte length');
+  await expect(ex).toContainText('D("token") ‖ frame(keyword)');
+  await expect(ex).toContainText('D("posting-key") ‖ frame(keyword)');
+  await expect(ex).toContainText('D("address") ‖ frame(U32BE(0))');
+  const addressInput = Buffer.alloc(8);
+  addressInput.writeUInt32BE(4, 0);
+  const token = await value(ex.locator('.side-client'), 'search token t').innerText();
+  const expectedAddress = createHmac('sha256', Buffer.from(token, 'hex'))
+    .update('crypto-lab/search-vault/v1/address').update(addressInput).digest('hex');
+  await expect(value(ex.locator('.side-client'), 'address 0')).toHaveText(expectedAddress);
   expect(await text(ex.locator('.side-server caption'))).toBe(`0 of ${postings} rows shown`);
   await expect(ex.locator('.side-client .value-row.is-pending')).toHaveCount(1);
 

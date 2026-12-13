@@ -42,6 +42,12 @@ export function renderBuild(): HTMLElement {
     class: 'note',
     text: 'During setup, the server’s index receives the two hex columns. The client sends a search token later, when it queries the index.',
   });
+  const encoding = el('p', {
+    class: 'note',
+    text: 'In these formulas, D(s) is the UTF-8 encoding of “crypto-lab/search-vault/v1/” followed by s. ' +
+      'The frame adds a four-byte big-endian byte length before its input. Keywords are UTF-8 bytes after trimming and lowercasing. ' +
+      'Each posting counter is a four-byte big-endian integer before framing.',
+  });
 
   const clientSide = el('div', { class: 'side side-client' });
   const serverSide = el('div', { class: 'side side-server' });
@@ -56,7 +62,7 @@ export function renderBuild(): HTMLElement {
 
   const verdictSlot = el('div', { id: 'build-verdict' });
 
-  body.append(controls, hint, split, status, verdictSlot);
+  body.append(controls, hint, encoding, split, status, verdictSlot);
   body.append(
     el(
       'details',
@@ -107,9 +113,9 @@ export function renderBuild(): HTMLElement {
 
     clientSide.append(
       valueRow('keyword', w, cursor >= 1, 'plain'),
-      el('p', { class: 'step-arrow', text: '↓  t = HMAC-SHA-256(K_prf, "token" ‖ keyword)' }),
+      el('p', { class: 'step-arrow', text: '↓  t = HMAC-SHA-256(K_prf, D("token") ‖ frame(keyword))' }),
       valueRow('search token t', first?.tokenHex ?? '', cursor >= 2, 'token'),
-      el('p', { class: 'step-arrow', text: '↓  k = HMAC-SHA-256(K_enc, "posting" ‖ keyword)' }),
+      el('p', { class: 'step-arrow', text: '↓  k = HMAC-SHA-256(K_enc, D("posting-key") ‖ frame(keyword))' }),
       valueRow('posting key k', first?.postingKeyHex ?? '', cursor >= 3, 'plain'),
       cursor >= 3
         ? el('p', {
@@ -126,6 +132,7 @@ export function renderBuild(): HTMLElement {
       const showValue = built.valueShown;
       clientSide.append(
         el('p', { class: 'step-arrow', text: `↓  posting ${s.counter} — document ${s.docId}` }),
+        el('p', { class: 'step-arrow', text: `↓  address = HMAC-SHA-256(t, D("address") ‖ frame(U32BE(${s.counter})))` }),
         valueRow(`address ${s.counter}`, s.addressHex, showAddress, 'plain'),
         el('p', {
           class: 'step-arrow',

@@ -16,11 +16,13 @@ The scheme is a single-keyword SSE construction in the Song–Wagner–Perrig (2
 
 | Value | Derivation | Primitive |
 | --- | --- | --- |
-| search token `t_w` | `HMAC(K_prf, "token" ‖ w)` | HMAC-SHA-256 (RFC 2104 / FIPS 198-1) |
-| posting key `k_w` | `HMAC(K_enc, "posting" ‖ w)` | HMAC-SHA-256 |
-| index address `addr_i` | `HMAC(t_w, "address" ‖ i)` | HMAC-SHA-256 |
+| search token `t_w` | `HMAC(K_prf, D("token") ‖ frame(w))` | HMAC-SHA-256 (RFC 2104 / FIPS 198-1) |
+| posting key `k_w` | `HMAC(K_enc, D("posting-key") ‖ frame(w))` | HMAC-SHA-256 |
+| index address `addr_i` | `HMAC(t_w, D("address") ‖ frame(U32BE(i)))` | HMAC-SHA-256 |
 | posting value | `AES-256-GCM(k_w, docId)`, AAD = `addr_i` | AES-256-GCM (NIST SP 800-38D) |
-| document body | `AES-256-GCM(k_d, title ‖ body)` | AES-256-GCM |
+| document body | `AES-256-GCM(k_d, UTF8(title ‖ LF ‖ body))` | AES-256-GCM |
+
+`D(s)` encodes `crypto-lab/search-vault/v1/` followed by `s` as UTF-8. `frame(x)` prepends the byte length `U32BE(len(x))` to `x`. `U32BE` is a four-byte unsigned big-endian encoding. Keywords `w` are UTF-8 bytes after trimming and lowercasing. The document key is `HMAC(K_doc, D("doc-key") ‖ frame(UTF8(docId)))`, and posting plaintexts use UTF-8 document IDs.
 
 The SSE primitives run through WebCrypto. Keys are generated per session with `crypto.getRandomValues`, held in memory, and never persisted or transmitted.
 
