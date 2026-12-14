@@ -74,9 +74,6 @@ export function renderConjunctive(lesson: ConjunctiveLesson): HTMLElement {
       // until the retired operation drains so a second query cannot race it.
       // Any server work the first query already performed remains honest
       // persistent-transcript evidence and is named in the status below.
-      runButton.disabled = true;
-      runButton.setAttribute('aria-busy', 'true');
-      runButton.textContent = 'Finishing retired computation…';
     }
     resetQueryEvidence(
       queryInFlight
@@ -86,13 +83,13 @@ export function renderConjunctive(lesson: ConjunctiveLesson): HTMLElement {
   });
 
   runButton.addEventListener('click', () => {
+    if (queryInFlight) return;
     void (async () => {
       const generation = ++queryGeneration;
       const input = queryInput.value;
       queryInFlight = true;
-      runButton.disabled = true;
+      runButton.setAttribute('aria-disabled', 'true');
       runButton.setAttribute('aria-busy', 'true');
-      runButton.textContent = 'Computing both real searches…';
       clear(status);
       status.append(el('p', { class: 'note', text: 'Deriving tokens and evaluating the conjunction…' }));
       try {
@@ -123,9 +120,8 @@ export function renderConjunctive(lesson: ConjunctiveLesson): HTMLElement {
         }
       } finally {
         queryInFlight = false;
-        runButton.disabled = false;
+        runButton.removeAttribute('aria-disabled');
         runButton.setAttribute('aria-busy', 'false');
-        runButton.textContent = 'Compare both constructions';
       }
     })();
   });

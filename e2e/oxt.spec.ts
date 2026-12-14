@@ -1,4 +1,5 @@
 /** Browser-derived acceptance claims for Exhibit 7's bounded OXT lesson. */
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const pageErrors = new WeakMap<Page, string[]>();
@@ -217,8 +218,13 @@ test('editing input during async crypto retires the old completion', async ({ pa
     });
   });
 
-  await page.locator('#oxt-run').click();
-  await expect(page.locator('#oxt-run')).toHaveAttribute('aria-busy', 'true');
+  const compare = page.getByRole('button', { name: 'Compare both constructions' });
+  await compare.focus();
+  await page.keyboard.press('Enter');
+  await expect(compare).toBeFocused();
+  await expect(compare).toHaveAttribute('aria-busy', 'true');
+  await expect(compare).toHaveAttribute('aria-disabled', 'true');
+  await page.keyboard.press('Enter');
   await page.locator('#oxt-query').fill('audit AND subpoena');
   await expect(page.locator('#oxt-status')).toContainText(
     'The retired computation may already have reached the isolated servers',
@@ -234,6 +240,14 @@ test('editing input during async crypto retires the old completion', async ({ pa
     'SAME PLAINTEXT ANSWER, DIFFERENT TRANSCRIPT',
   );
   await expect(page.locator('#oxt-status table')).toHaveCount(0);
+
+  await run(page, 'breach AND subpoena');
+  await expect(metric(page, 'Final matches')).toContainText('3');
+  const audit = await new AxeBuilder({ page })
+    .include('section:has(#oxt-run)')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  expect(audit.violations).toEqual([]);
 });
 
 async function transcriptBytes(page: Page): Promise<{
