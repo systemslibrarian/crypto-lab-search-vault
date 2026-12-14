@@ -6,7 +6,7 @@
  */
 import { KEYWORDS } from '../sse/corpus';
 import { el, panel, scrollRegion, verdict } from './dom';
-import { currentLedgerSignal, onChange, runSearch } from './state';
+import { currentLedgerSignal, ledgerSearchActivity, onChange, runSearch } from './state';
 
 export function renderCompare(): HTMLElement {
   const { section, body } = panel(
@@ -135,6 +135,11 @@ export function renderCompare(): HTMLElement {
     const runs = 50;
     const signal = currentLedgerSignal();
     completedBatch = undefined;
+    const initialActivity = ledgerSearchActivity();
+    if (initialActivity.inProgress > 0) {
+      measurement.textContent = 'Another search is running. Wait for it to finish, then start the timing batch.';
+      return;
+    }
     timing = true;
     measureBtn.setAttribute('aria-disabled', 'true');
     measureBtn.setAttribute('aria-busy', 'true');
@@ -147,6 +152,10 @@ export function renderCompare(): HTMLElement {
       signal.throwIfAborted();
       const total = performance.now() - started;
       completedBatch = signal;
+      if (ledgerSearchActivity().starts - initialActivity.starts !== runs) {
+        measurement.textContent = 'Another search overlapped this batch. The 50 timing searches remain in the server log. Run the timer again for a new measurement.';
+        return;
+      }
       measurement.replaceChildren(
         verdict(
           'info',

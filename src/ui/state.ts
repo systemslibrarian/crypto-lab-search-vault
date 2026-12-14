@@ -35,6 +35,13 @@ type Listener = () => void;
 let state: AppState | null = null;
 const listeners = new Set<Listener>();
 let ledgerRun = new AbortController();
+let searchStarts = 0;
+let searchesInProgress = 0;
+
+/** Lets the timing panel reject a measurement that overlaps another search. */
+export function ledgerSearchActivity(): { starts: number; inProgress: number } {
+  return { starts: searchStarts, inProgress: searchesInProgress };
+}
 
 export function currentLedgerSignal(): AbortSignal {
   return ledgerRun.signal;
@@ -80,14 +87,20 @@ export async function runSearch(
 }> {
   signal.throwIfAborted();
   const { keys, server } = getState();
-  const token = await searchToken(keys, keyword);
-  signal.throwIfAborted();
-  const postings = await server.search(token);
-  const ids = await openPostings(keys, keyword, postings);
-  signal.throwIfAborted();
-  const documents = server.fetchDocuments(token, ids);
-  notify();
-  return { token, ids, documents };
+  searchStarts++;
+  searchesInProgress++;
+  try {
+    const token = await searchToken(keys, keyword);
+    signal.throwIfAborted();
+    const postings = await server.search(token);
+    const ids = await openPostings(keys, keyword, postings);
+    signal.throwIfAborted();
+    const documents = server.fetchDocuments(token, ids);
+    notify();
+    return { token, ids, documents };
+  } finally {
+    searchesInProgress--;
+  }
 }
 
 
