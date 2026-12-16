@@ -30,7 +30,9 @@ or complete deployment model.
 ## Bounded model
 
 - The fixed vocabulary is Search Vault's 14-keyword, 24-document corpus.
-- Inputs are lowercase ASCII letters after case/outer-whitespace normalization.
+- The client trims surrounding whitespace and requires 3–12 ASCII letters
+  before it converts them to lowercase. This normalization does not count as
+  a fuzzy edit.
 - Thresholds are exactly 0, 1, and 2. Each table row is an alternative index;
   their storage totals are not added together.
 - For threshold `d`, both the stored keyword and query use all deletion grams
@@ -40,9 +42,11 @@ or complete deployment model.
   Levenshtein distance, and discards gram collisions outside the threshold.
 - Candidate false-positive and false-negative rates classify unique decrypted
   keyword candidates against an independently computed plaintext Levenshtein
-  oracle. Final-document false-positive and false-negative rates separately
-  compare the post-filter access request with all 24 corpus documents. Neither
-  layer is an estimate for another corpus.
+  oracle. The final-document columns separately verify the post-filter request
+  against the 24-document corpus oracle. The lesson stops on disagreement
+  before displaying a result. A rendered mismatch count is therefore zero,
+  with “n/a” where the relevant denominator is zero. These columns establish
+  that the consistency check ran for the displayed query.
 
 ## Leakage exercise
 
