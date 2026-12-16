@@ -50,8 +50,8 @@ export function renderConjunctive(lesson: ConjunctiveLesson): HTMLElement {
   });
 
   let queryGeneration = 0;
-  let controlGeneration = 0;
   let queryInFlight = false;
+  let controlsInFlight = false;
 
   const resetQueryEvidence = (message = 'No conjunction executed yet.'): void => {
     clear(status);
@@ -127,27 +127,23 @@ export function renderConjunctive(lesson: ConjunctiveLesson): HTMLElement {
   });
 
   controlsButton.addEventListener('click', () => {
+    if (controlsInFlight) return;
     void (async () => {
-      const generation = ++controlGeneration;
-      controlsButton.disabled = true;
+      controlsInFlight = true;
+      controlsButton.setAttribute('aria-disabled', 'true');
       controlsButton.setAttribute('aria-busy', 'true');
-      controlsButton.textContent = 'Evaluating controlled traces…';
       clear(controlsResult);
       controlsResult.append(el('p', { class: 'note', text: 'Computing candidate points…' }));
       try {
         const controls = await lesson.runControlPairs();
-        if (generation !== controlGeneration) return;
         renderControls(controlsResult, controls);
       } catch (error) {
-        if (generation !== controlGeneration) return;
         clear(controlsResult);
         controlsResult.append(verdict('warn', '!', 'CONTROL FAILED', errorMessage(error)));
       } finally {
-        if (generation === controlGeneration) {
-          controlsButton.disabled = false;
-          controlsButton.setAttribute('aria-busy', 'false');
-          controlsButton.textContent = 'Run five controlled trace pairs';
-        }
+        controlsInFlight = false;
+        controlsButton.removeAttribute('aria-disabled');
+        controlsButton.setAttribute('aria-busy', 'false');
       }
     })();
   });

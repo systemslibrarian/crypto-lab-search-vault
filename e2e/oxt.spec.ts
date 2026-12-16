@@ -181,6 +181,44 @@ test('five controlled traces distinguish stag equality from candidate-point repe
   );
 });
 
+test('the controlled-trace batch retains its keyboard focus and accessible name', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.evaluate(() => {
+    const sign = crypto.subtle.sign.bind(crypto.subtle);
+    let pending = true;
+    const gate = new Promise<void>((resolve) => {
+      window.addEventListener('release-oxt-control-batch', () => resolve(), { once: true });
+    });
+    crypto.subtle.sign = async (...args) => {
+      if (pending) {
+        pending = false;
+        await gate;
+      }
+      return sign(...args);
+    };
+  });
+  const button = page.locator('#oxt-controls');
+  const result = page.getByRole('status', { name: 'OXT controlled trace result' });
+  await button.focus();
+  await page.keyboard.press('Enter');
+  await expect(button).toHaveAttribute('aria-busy', 'true');
+  await expect(button).toBeFocused();
+  await expect(button).toHaveAccessibleName('Run five controlled trace pairs');
+  await expect(button).toBeDisabled();
+  await expect(result).toContainText('Computing candidate points');
+  await page.keyboard.press('Enter');
+  await expect(result.getByRole('table')).toHaveCount(0);
+
+  await page.evaluate(() => window.dispatchEvent(new Event('release-oxt-control-batch')));
+  await expect(button).toBeEnabled();
+  await expect(button).toBeFocused();
+  await expect(result.getByRole('table')).toHaveCount(1);
+  await expect(result.locator('tbody tr')).toHaveCount(5);
+  const audit = await new AxeBuilder({ page }).include('#oxt-control-result')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(audit.violations).toEqual([]);
+});
+
 test('Path ORAM comparison derives fixed transfer counts and labels its boundary', async ({ page }) => {
   const panel = page.locator('section.panel').filter({ has: page.locator('#oxt-query') });
   const values = await panel.locator('section[aria-labelledby="h-oxt-oram-comparison"] .score-value').allTextContents();
