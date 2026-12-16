@@ -22,15 +22,15 @@ export class FuzzyInputError extends Error {
 /** Case and surrounding whitespace are normalized before fuzzy matching.
  * Normalization itself is not counted as an edit. */
 export function normalizeFuzzyWord(input: string): string {
-  const normalized = input.trim().toLowerCase();
-  if (!normalized) throw new FuzzyInputError('Enter a word to search.');
-  if (!/^[a-z]+$/.test(normalized)) {
+  const trimmed = input.trim();
+  if (!trimmed) throw new FuzzyInputError('Enter a word to search.');
+  if (!/^[A-Za-z]+$/.test(trimmed)) {
     throw new FuzzyInputError('Use ASCII letters a–z only in this bounded lesson.');
   }
-  if (normalized.length < 3 || normalized.length > 12) {
+  if (trimmed.length < 3 || trimmed.length > 12) {
     throw new FuzzyInputError('Use a word from 3 through 12 letters.');
   }
-  return normalized;
+  return trimmed.toLowerCase();
 }
 
 export function assertFuzzyThreshold(value: number): asserts value is FuzzyThreshold {

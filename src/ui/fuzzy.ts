@@ -53,11 +53,6 @@ export function renderFuzzy(lesson: FuzzySearchLesson): HTMLElement {
 
   const retire = (): void => {
     generation += 1;
-    if (inFlight) {
-      runButton.disabled = true;
-      runButton.setAttribute('aria-busy', 'true');
-      runButton.textContent = 'Finishing retired computation…';
-    }
     resetEvidence(
       inFlight
         ? 'Input changed. The retired WebCrypto work may already have reached an isolated comparison server; wait for it to finish before running the displayed input.'
@@ -68,14 +63,14 @@ export function renderFuzzy(lesson: FuzzySearchLesson): HTMLElement {
   threshold.addEventListener('change', retire);
 
   runButton.addEventListener('click', () => {
+    if (inFlight) return;
     void (async () => {
       const operation = ++generation;
       const input = query.value;
       const selectedThreshold = Number(threshold.value);
       inFlight = true;
-      runButton.disabled = true;
+      runButton.setAttribute('aria-disabled', 'true');
       runButton.setAttribute('aria-busy', 'true');
-      runButton.textContent = 'Building trapdoor bundles…';
       clear(status);
       status.append(el('p', { class: 'note', text: 'Running one exact query and three isolated fuzzy-threshold alternatives…' }));
       try {
@@ -97,9 +92,8 @@ export function renderFuzzy(lesson: FuzzySearchLesson): HTMLElement {
         );
       } finally {
         inFlight = false;
-        runButton.disabled = false;
+        runButton.removeAttribute('aria-disabled');
         runButton.setAttribute('aria-busy', 'false');
-        runButton.textContent = 'Run exact and fuzzy search';
       }
     })();
   });

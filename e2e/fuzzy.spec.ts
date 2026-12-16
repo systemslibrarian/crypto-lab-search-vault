@@ -175,9 +175,9 @@ test('an exact known anchor is not mislabeled as added fuzzy-neighborhood leakag
 });
 
 test('invalid input clears old evidence and is rejected before transmission', async ({ page }) => {
-  await run(page, 'asudit', 1);
+  await run(page, '  AUDIT  ', 0);
   await expect(page.locator('#fuzzy-threshold-table')).toBeVisible();
-  await page.locator('#fuzzy-query').fill('au*dit');
+  await page.locator('#fuzzy-query').fill('Key');
   await expect(page.locator('#fuzzy-threshold-table')).toHaveCount(0);
   await expect(page.locator('#fuzzy-status')).toContainText('Input changed; run the displayed word');
   await page.locator('#fuzzy-run').click();
@@ -211,8 +211,11 @@ test('editing input during WebCrypto work cannot restore a stale result', async 
       },
     });
   });
-  await page.locator('#fuzzy-run').click();
-  await expect(page.locator('#fuzzy-run')).toHaveAttribute('aria-busy', 'true');
+  const runButton = page.locator('#fuzzy-run');
+  await runButton.press('Enter');
+  await expect(runButton).toHaveAttribute('aria-busy', 'true');
+  await expect(runButton).toBeFocused();
+  await expect(runButton).toHaveAccessibleName('Run exact and fuzzy search');
   await page.locator('#fuzzy-query').fill('lawsuit');
   await expect(page.locator('#fuzzy-status')).toContainText('retired WebCrypto work');
   await expect(page.locator('#fuzzy-run')).toBeDisabled();

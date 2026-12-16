@@ -242,6 +242,7 @@ body {
 #app button:disabled,
 #app #search-run[aria-disabled='true'],
 #app #search-run-all[aria-disabled='true'],
+#app #fuzzy-run[aria-disabled='true'],
 #app #compare-measure[aria-disabled='true'] {
   cursor: not-allowed;
   color: var(--text-dim);

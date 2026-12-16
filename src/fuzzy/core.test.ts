@@ -26,6 +26,8 @@ describe('Li et al. deletion-gram construction', () => {
   it('normalizes only case and outer whitespace, and rejects unsupported text', () => {
     expect(normalizeFuzzyWord('  AsUdIt ')).toBe('asudit');
     expect(() => normalizeFuzzyWord('au*dit')).toThrow(/ASCII letters/);
+    expect(() => normalizeFuzzyWord('Key')).toThrow(/ASCII letters/);
+    expect(normalizeFuzzyWord(' KEY ')).toBe('key');
     expect(() => normalizeFuzzyWord('')).toThrow(/Enter a word/);
     expect(() => normalizeFuzzyWord('ab')).toThrow(/3 through 12/);
     expect(() => normalizeFuzzyWord('abcdefghijklmnop')).toThrow(/3 through 12/);
