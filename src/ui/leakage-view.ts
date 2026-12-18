@@ -60,7 +60,7 @@ export function renderLeakage(): HTMLElement {
           'info',
           'ℹ',
           'NOT ENOUGH OBSERVED YET',
-          'Run some searches in Exhibit 2, or press the button above — leakage is cumulative, and a single query reveals very little.',
+          'Run more searches in Exhibit 2 or use the button above to compare patterns across tokens. A single query already reveals its result count and access pattern.',
         ),
       );
       return;

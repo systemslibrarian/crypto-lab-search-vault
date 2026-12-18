@@ -49,8 +49,8 @@ export function renderChallenge(): HTMLElement {
     el(
       'p',
       { class: 'honesty' },
-      'This is the same puzzle the attack in Exhibit 4 solves, with the same inputs. If you can do it by hand on 14 tokens, ' +
-        'a server with a real query log and a few thousand keywords can do it by machine.',
+      'The machine uses the same observed patterns and supplied statistics. Some labels can remain ambiguous. ' +
+        'The result for this small corpus does not establish recovery on a larger collection.',
     ),
   );
 

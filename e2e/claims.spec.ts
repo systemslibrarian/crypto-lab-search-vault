@@ -68,6 +68,10 @@ test('search leakage captions distinguish inference from a unique label', async 
   const attack = exhibit(page, '#attack-result');
   const scope = page.getByText('Several keywords can fit the same observations', { exact: false });
   await expect(attack).toContainText('these observations can fit both labels even with exact background statistics');
+  await expect(attack).toContainText('only if exactly one candidate has six results');
+  await expect(attack).toContainText('volume alone leaves the label ambiguous');
+  await expect(page.getByText(/A single query already reveals its result count and access pattern/)).toBeVisible();
+  await expect(page.getByText(/does not establish recovery on a larger collection/)).toBeVisible();
   await expect(scope).toBeVisible();
   await expect(page.locator('#attack-result table')).toHaveCount(0);
 

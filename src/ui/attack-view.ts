@@ -26,7 +26,7 @@ export function renderAttack(): HTMLElement {
   const { section, body } = panel(
     'EXHIBIT 4',
     'Break it: turn the access pattern back into queries',
-    'Two published attacks, run against the log the server just accumulated. Neither one touches a key.',
+    'Two classroom comparisons use the server log and auxiliary statistics. Both operate without the client keys.',
   );
 
   body.append(
@@ -34,8 +34,9 @@ export function renderAttack(): HTMLElement {
       'p',
       {},
       el('strong', { text: 'The count attack ' }),
-      '(Cash–Grubbs–Perry–Ristenpart, 2015): if the adversary knows a keyword appears in exactly six documents, and one token ' +
-        'returned exactly six, that token is that keyword. Volume alone, no cleverness required.',
+      '(Cash–Grubbs–Perry–Ristenpart, 2015): this lab illustrates the initial unique-count check. With accurate background ' +
+        'counts for the candidate vocabulary, a six-result token identifies a keyword only if exactly one candidate has six results. ' +
+        'When several candidates share the count, volume alone leaves the label ambiguous.',
     ),
     el(
       'p',
