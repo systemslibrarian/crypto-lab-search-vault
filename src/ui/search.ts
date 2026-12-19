@@ -115,6 +115,7 @@ export function renderSearch(): HTMLElement {
   let searchVersion = 0;
   let integrityVersion = 0;
   let activeSearch: 'single' | 'batch' | null = null;
+  let retiredSingleSearch = false;
 
   function setActiveSearch(active: typeof activeSearch): void {
     activeSearch = active;
@@ -441,6 +442,10 @@ export function renderSearch(): HTMLElement {
       await doSearch(input.value);
     } finally {
       setActiveSearch(null);
+      if (retiredSingleSearch) {
+        retiredSingleSearch = false;
+        outcome.textContent = 'Search is ready for the current keyword. Run it to see its results.';
+      }
     }
   }
 
@@ -448,9 +453,13 @@ export function renderSearch(): HTMLElement {
   input.addEventListener('input', () => {
     // Editing a draft retires a single-keyword result. A batch uses
     // the indexed vocabulary, so it keeps its own progress and result.
-    if (activeSearch !== 'batch') {
+    if (activeSearch !== 'batch' && !retiredSingleSearch) {
       searchVersion++;
       clearSearchResult();
+      if (activeSearch === 'single') {
+        retiredSingleSearch = true;
+        outcome.textContent = 'Input changed. The previous search is finishing. Its results will stay hidden.';
+      }
     }
     retireIntegrity();
   });
@@ -480,6 +489,7 @@ export function renderSearch(): HTMLElement {
   });
   clearBtn.addEventListener('click', () => {
     searchVersion++;
+    retiredSingleSearch = false;
     clearSearchResult();
     resetLedger();
     renderLedger();

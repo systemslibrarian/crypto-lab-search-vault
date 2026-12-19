@@ -907,3 +907,35 @@ test('ordinary search controls admit one operation and preserve a batch through 
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+test('editing an ordinary query announces retirement and when search is ready again', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  const search = page.locator('#search-run');
+  const input = page.getByLabel('Keyword to search');
+  const outcome = page.getByRole('status', { name: 'Search outcome' });
+  await page.evaluate(() => {
+    const sign = crypto.subtle.sign.bind(crypto.subtle);
+    crypto.subtle.sign = async (...args) => {
+      crypto.subtle.sign = sign;
+      document.body.dataset.searchPaused = 'true';
+      await new Promise<void>(resolve => document.addEventListener('resume-search', () => resolve(), { once: true }));
+      return sign(...args);
+    };
+  });
+  await search.press('Enter');
+  await expect(page.locator('body')).toHaveAttribute('data-search-paused', 'true');
+  await input.fill('bonus');
+  await input.press('Enter');
+  await expect(search).toBeDisabled();
+  await expect(outcome).toHaveText('Input changed. The previous search is finishing. Its results will stay hidden.');
+  await expect(input).toBeFocused();
+  const scan = await new AxeBuilder({ page }).include('#search-input').include('#search-outcome')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+  await page.evaluate(() => document.dispatchEvent(new Event('resume-search')));
+  await expect(search).toBeEnabled();
+  await expect(outcome).toHaveText('Search is ready for the current keyword. Run it to see its results.');
+  await expect(page.getByRole('heading', { name: 'Decrypted results' })).toHaveCount(0);
+  await input.press('Enter');
+  await expect(outcome).toContainText('The server returned 4 documents without receiving "bonus" in plaintext.');
+});
