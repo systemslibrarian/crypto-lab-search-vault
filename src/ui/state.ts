@@ -38,8 +38,8 @@ let ledgerRun = new AbortController();
 let searchStarts = 0;
 let searchesInProgress = 0;
 
-/** Lets the timing panel reject a measurement that overlaps another search. */
-export function ledgerSearchActivity(): { starts: number; inProgress: number } {
+/** Includes answer checks, which search the vault without writing a document-fetch row. */
+export function vaultSearchActivity(): { starts: number; inProgress: number } {
   return { starts: searchStarts, inProgress: searchesInProgress };
 }
 
@@ -72,6 +72,16 @@ export function notify(): void {
   for (const fn of listeners) fn();
 }
 
+async function trackVaultSearch<T>(operation: () => Promise<T>): Promise<T> {
+  searchStarts++;
+  searchesInProgress++;
+  try {
+    return await operation();
+  } finally {
+    searchesInProgress--;
+  }
+}
+
 /**
  * Run one real search end to end: token → server probe → client decrypt →
  * document fetch (which is what writes the server's ledger entry).
@@ -87,9 +97,7 @@ export async function runSearch(
 }> {
   signal.throwIfAborted();
   const { keys, server } = getState();
-  searchStarts++;
-  searchesInProgress++;
-  try {
+  return trackVaultSearch(async () => {
     const token = await searchToken(keys, keyword);
     signal.throwIfAborted();
     const postings = await server.search(token);
@@ -98,9 +106,7 @@ export async function runSearch(
     const documents = server.fetchDocuments(token, ids);
     notify();
     return { token, ids, documents };
-  } finally {
-    searchesInProgress--;
-  }
+  });
 }
 
 
@@ -118,20 +124,22 @@ export async function runIntegrityTrial(
   returnedIds: string[];
 }> {
   const { keys, server, queryCheckpoints, snapshotId } = getState();
-  const token = await searchToken(keys, keyword);
-  const checkpoint = queryCheckpoints.get(toHex(token));
-  if (!checkpoint) throw new Error('No checkpoint exists for that keyword in this snapshot.');
+  return trackVaultSearch(async () => {
+    const token = await searchToken(keys, keyword);
+    const checkpoint = queryCheckpoints.get(toHex(token));
+    if (!checkpoint) throw new Error('No checkpoint exists for that keyword in this snapshot.');
 
-  const honestPostings = await server.search(token);
-  const reply = makeIntegrityTrialReply(honestPostings, snapshotId, mode);
-  const verification = await verifyQueryReply(checkpoint, reply);
+    const honestPostings = await server.search(token);
+    const reply = makeIntegrityTrialReply(honestPostings, snapshotId, mode);
+    const verification = await verifyQueryReply(checkpoint, reply);
 
-  try {
-    const returnedIds = await openPostings(keys, keyword, reply.postings);
-    return { verification, individualAuthentication: 'passed', returnedIds };
-  } catch {
-    return { verification, individualAuthentication: 'failed', returnedIds: [] };
-  }
+    try {
+      const returnedIds = await openPostings(keys, keyword, reply.postings);
+      return { verification, individualAuthentication: 'passed', returnedIds };
+    } catch {
+      return { verification, individualAuthentication: 'failed', returnedIds: [] };
+    }
+  });
 }
 
 /** Issue every keyword exactly once — a flat, unrealistically even log. */

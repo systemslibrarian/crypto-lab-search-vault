@@ -6,7 +6,7 @@
  */
 import { KEYWORDS } from '../sse/corpus';
 import { el, panel, scrollRegion, verdict } from './dom';
-import { currentLedgerSignal, ledgerSearchActivity, onChange, runSearch } from './state';
+import { currentLedgerSignal, vaultSearchActivity, onChange, runSearch } from './state';
 
 export function renderCompare(): HTMLElement {
   const { section, body } = panel(
@@ -135,7 +135,7 @@ export function renderCompare(): HTMLElement {
     const runs = 50;
     const signal = currentLedgerSignal();
     completedBatch = undefined;
-    const initialActivity = ledgerSearchActivity();
+    const initialActivity = vaultSearchActivity();
     if (initialActivity.inProgress > 0) {
       measurement.textContent = 'Another search is running. Wait for it to finish, then start the timing batch.';
       return;
@@ -152,8 +152,8 @@ export function renderCompare(): HTMLElement {
       signal.throwIfAborted();
       const total = performance.now() - started;
       completedBatch = signal;
-      if (ledgerSearchActivity().starts - initialActivity.starts !== runs) {
-        measurement.textContent = 'Another search overlapped this batch. The 50 timing searches remain in the server log. Run the timer again for a new measurement.';
+      if (vaultSearchActivity().starts - initialActivity.starts !== runs) {
+        measurement.textContent = 'Another search overlapped this batch. The 50 timing searches remain in the server log. The separate answer check can overlap without adding a log row. Run the timer again for a new measurement.';
         return;
       }
       measurement.replaceChildren(

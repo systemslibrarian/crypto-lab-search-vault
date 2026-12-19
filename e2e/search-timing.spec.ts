@@ -57,3 +57,34 @@ test('the SSE timer publishes a measurement only for an uninterrupted batch', as
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+test('an ordinary answer check invalidates an overlapping timing batch', async ({ page }) => {
+  await page.goto('.');
+  const timer = page.locator('#compare-measure');
+  const measurement = page.getByRole('status', { name: 'Measured search latency' });
+  const rows = page.locator('#search-ledger tbody tr');
+  const check = page.locator('#integrity-run');
+  const answers = page.locator('#integrity-result');
+  await page.getByLabel('Keyword to search').fill('audit');
+  await page.locator('#integrity-mode').selectOption('honest');
+
+  await pauseNextSearch(page);
+  await check.press('Enter');
+  await expect(page.locator('body')).toHaveAttribute('data-search-paused', 'true');
+  await timer.press('Enter');
+  await expect(measurement).toContainText('Another search is running');
+  await page.evaluate(() => document.dispatchEvent(new Event('resume-timing-test')));
+  await expect(answers).toContainText('All 6 returned postings authenticated');
+  await expect(rows).toHaveCount(0);
+
+  await pauseNextSearch(page);
+  await timer.press('Enter');
+  await expect(page.locator('body')).toHaveAttribute('data-search-paused', 'true');
+  await check.press('Enter');
+  await expect(answers).toContainText('MATCHES RETAINED SNAPSHOT');
+  await expect(rows).toHaveCount(0);
+  await page.evaluate(() => document.dispatchEvent(new Event('resume-timing-test')));
+  await expect(measurement).toContainText('Another search overlapped this batch');
+  await expect(measurement).not.toContainText('MS PER SEARCH');
+  await expect(rows).toHaveCount(50);
+});
