@@ -218,8 +218,12 @@ export function renderBuild(): HTMLElement {
       );
     }
 
-    stepBtn.disabled = cursor >= totalSteps();
-    allBtn.disabled = cursor >= totalSteps();
+    const complete = cursor >= totalSteps();
+    if (complete && (document.activeElement === stepBtn || document.activeElement === allBtn)) {
+      resetBtn.focus();
+    }
+    stepBtn.disabled = complete;
+    allBtn.disabled = complete;
   }
 
   function reset(): void {

@@ -182,12 +182,23 @@ test('exhibit 1: the stepper reveals the address before the sealed row', async (
   await expect(ex.locator('.side-client .value-row.is-pending')).toHaveCount(0);
   await expect(ex.locator('.side-server tbody tr')).toHaveCount(1);
 
-  await page.locator('#build-all').click();
+  const reset = page.locator('#build-reset');
+  await page.locator('#build-all').press('Enter');
   await expect(page.locator('#build-verdict')).toContainText('INDEXED');
   await expect(ex.locator('.side-server tbody tr')).toHaveCount(postings);
   // Finished means finished: both drivers disable.
   await expect(page.locator('#build-step')).toBeDisabled();
   await expect(page.locator('#build-all')).toBeDisabled();
+  await expect(reset).toBeFocused();
+  await reset.press('Enter');
+  await expect(page.locator('#build-verdict')).toBeEmpty();
+  const step = page.locator('#build-step');
+  for (let i = 0; i < steps; i++) await step.press('Enter');
+  await expect(page.locator('#build-verdict')).toContainText('INDEXED');
+  await expect(reset).toBeFocused();
+  const scan = await new AxeBuilder({ page }).include('#build-status').include('#build-reset')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
 });
 
 // ---------------------------------------------------------------------------
