@@ -898,9 +898,13 @@ test('ordinary search controls admit one operation and preserve a batch through 
     .evaluateAll(cells => cells.map(cell => cell.getAttribute('title')));
   expect(new Set(tokens.filter(Boolean)).size).toBe(KEYWORD_COUNT);
 
+  await input.fill('salary');
+  await expect(outcome).toContainText('BATCH COMPLETE');
+  await expect(rows).toHaveCount(KEYWORD_COUNT);
+
   await one.press('Enter');
   await expect(outcome).toContainText('ANSWERED — AND OBSERVED');
-  await expect(outcome).toContainText('"audit"');
+  await expect(outcome).toContainText('"salary"');
   await expect(rows).toHaveCount(KEYWORD_COUNT + 1);
   await expect(one).toBeFocused();
   const scan = await new AxeBuilder({ page }).include('#search-input').include('#search-outcome')

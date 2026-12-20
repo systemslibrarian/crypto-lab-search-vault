@@ -115,6 +115,7 @@ export function renderSearch(): HTMLElement {
   let searchVersion = 0;
   let integrityVersion = 0;
   let activeSearch: 'single' | 'batch' | null = null;
+  let showingBatchOutcome = false;
   let retiredSingleSearch = false;
 
   function setActiveSearch(active: typeof activeSearch): void {
@@ -128,6 +129,7 @@ export function renderSearch(): HTMLElement {
   }
 
   function clearSearchResult(): void {
+    showingBatchOutcome = false;
     clear(clientSide);
     clear(serverSide);
     clear(outcome);
@@ -453,7 +455,7 @@ export function renderSearch(): HTMLElement {
   input.addEventListener('input', () => {
     // Editing a draft retires a single-keyword result. A batch uses
     // the indexed vocabulary, so it keeps its own progress and result.
-    if (activeSearch !== 'batch' && !retiredSingleSearch) {
+    if (!showingBatchOutcome && !retiredSingleSearch) {
       searchVersion++;
       clearSearchResult();
       if (activeSearch === 'single') {
@@ -472,6 +474,7 @@ export function renderSearch(): HTMLElement {
     const version = ++searchVersion;
     const signal = currentLedgerSignal();
     clearSearchResult();
+    showingBatchOutcome = true;
     outcome.textContent = `Searching all ${KEYWORDS.length} indexed keywords…`;
     setActiveSearch('batch');
     void runAllQueries(signal).then(() => {
