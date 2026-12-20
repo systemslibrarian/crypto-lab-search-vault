@@ -861,6 +861,33 @@ test('the introduction explains when matching results leave keywords ambiguous',
   expect(violations).toEqual([]);
 });
 
+test('confirming composed text does not submit an unfinished keyword', async ({ page }) => {
+  const input = page.getByLabel('Keyword to search');
+  const button = page.locator('#search-run');
+  const outcome = page.getByRole('status', { name: 'Search outcome' });
+  const rows = page.locator('#search-ledger tbody tr');
+  await input.fill('audi');
+
+  const becameBusy = await input.evaluate((element) => {
+    element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true }));
+    return document.querySelector('#search-run')?.getAttribute('aria-busy');
+  });
+  expect(becameBusy).toBeNull();
+  await expect(rows).toHaveCount(0);
+  await expect(outcome).toBeEmpty();
+
+  await input.fill('audit');
+  await input.press('Enter');
+  await expect(outcome).toContainText('ANSWERED');
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first().locator('td').nth(3)).toHaveText('d02 d06 d14 d19 d21 d22');
+  await expect(button).not.toHaveAttribute('aria-busy', 'true');
+  await expect(input).toBeFocused();
+  const scan = await new AxeBuilder({ page }).include('#search-input').include('#search-outcome')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('ordinary search controls admit one operation and preserve a batch through draft edits', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 850 });
   await page.evaluate(() => {

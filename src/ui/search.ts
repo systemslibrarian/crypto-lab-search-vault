@@ -467,7 +467,8 @@ export function renderSearch(): HTMLElement {
   });
   integrityMode.addEventListener('change', retireIntegrity);
   input.addEventListener('keydown', (e) => {
-    if ((e as KeyboardEvent).key === 'Enter') void searchCurrentKeyword();
+    // Enter can confirm a candidate while an input method is composing text.
+    if (e.key === 'Enter' && !e.isComposing) void searchCurrentKeyword();
   });
   allBtn.addEventListener('click', () => {
     if (activeSearch) return;
