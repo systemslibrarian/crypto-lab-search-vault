@@ -272,7 +272,7 @@ test('editing input during async crypto retires the old completion', async ({ pa
   await expect(page.locator('#oxt-run')).toBeEnabled();
   await expect(page.locator('#oxt-run')).toHaveAttribute('aria-busy', 'false');
   await expect(page.locator('#oxt-status')).toContainText(
-    'The retired computation may already have reached the isolated servers',
+    'The earlier comparison finished and may already have reached the isolated servers. Run the displayed conjunction to create new evidence.',
   );
   await expect(page.locator('#oxt-status')).not.toContainText(
     'SAME PLAINTEXT ANSWER, DIFFERENT TRANSCRIPT',

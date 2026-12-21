@@ -122,6 +122,9 @@ export function renderConjunctive(lesson: ConjunctiveLesson): HTMLElement {
         queryInFlight = false;
         runButton.removeAttribute('aria-disabled');
         runButton.setAttribute('aria-busy', 'false');
+        if (generation !== queryGeneration) {
+          resetQueryEvidence('The earlier comparison finished and may already have reached the isolated servers. Run the displayed conjunction to create new evidence.');
+        }
       }
     })();
   });
