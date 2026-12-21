@@ -48,6 +48,7 @@ export function renderConjunctive(lesson: ConjunctiveLesson): HTMLElement {
     'aria-live': 'polite',
     'aria-label': 'OXT controlled trace result',
   });
+  const queryError = el('span', { id: 'oxt-query-error', hidden: true });
 
   let queryGeneration = 0;
   let queryInFlight = false;
@@ -66,6 +67,9 @@ export function renderConjunctive(lesson: ConjunctiveLesson): HTMLElement {
   );
 
   queryInput.addEventListener('input', () => {
+    queryInput.removeAttribute('aria-invalid');
+    queryInput.removeAttribute('aria-describedby');
+    queryError.textContent = '';
     // Retire the pending completion before changing what the field says. A
     // result derived from the old value must never reappear beside new input.
     queryGeneration += 1;
@@ -87,6 +91,7 @@ export function renderConjunctive(lesson: ConjunctiveLesson): HTMLElement {
     void (async () => {
       const generation = ++queryGeneration;
       const input = queryInput.value;
+      const returnFocus = document.activeElement === runButton;
       queryInFlight = true;
       runButton.setAttribute('aria-disabled', 'true');
       runButton.setAttribute('aria-busy', 'true');
@@ -100,6 +105,9 @@ export function renderConjunctive(lesson: ConjunctiveLesson): HTMLElement {
         if (generation !== queryGeneration) return;
         clear(status);
         if (error instanceof ConjunctiveQueryError) {
+          queryError.textContent = error.message;
+          queryInput.setAttribute('aria-invalid', 'true');
+          queryInput.setAttribute('aria-describedby', queryError.id);
           status.append(
             verdict(
               'warn',
@@ -108,6 +116,7 @@ export function renderConjunctive(lesson: ConjunctiveLesson): HTMLElement {
               error.message,
             ),
           );
+          if (returnFocus && document.activeElement === runButton) queryInput.focus();
         } else {
           status.append(
             verdict(
@@ -159,6 +168,7 @@ export function renderConjunctive(lesson: ConjunctiveLesson): HTMLElement {
       labelled('Exactly “keyword AND keyword”', queryInput),
       runButton,
     ),
+    queryError,
     status,
     el('h3', { text: 'Measure equality and intersection evidence across queries' }),
     el(

@@ -115,7 +115,10 @@ test('reversed operands select identical s/x roles and emit identical OXT bytes'
 });
 
 test('invalid grammar clears prior evidence and produces no plausible transcript', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await run(page, 'breach AND audit');
+  const field = page.locator('#oxt-query');
+  const runButton = page.locator('#oxt-run');
   for (const [input, message] of [
     ['audit OR breach', 'OR is not supported'],
     ['audit AND audit', 'must be distinct'],
@@ -123,14 +126,28 @@ test('invalid grammar clears prior evidence and produces no plausible transcript
     ['audit AND unicorn', 'Not in this fixed index'],
     ['(audit) AND breach', 'Parentheses are not supported'],
   ] as const) {
-    await page.locator('#oxt-query').fill(input);
+    await field.fill(input);
+    await expect(field).not.toHaveAttribute('aria-invalid', 'true');
+    await expect(field).not.toHaveAttribute('aria-describedby');
     await expect(page.locator('#oxt-status table')).toHaveCount(0);
     await expect(page.locator('#oxt-status .score-block')).toHaveCount(0);
-    await page.locator('#oxt-run').click();
+    await runButton.press('Enter');
     await expect(page.locator('#oxt-status')).toContainText('QUERY REJECTED BEFORE TRANSMISSION');
     await expect(page.locator('#oxt-status')).toContainText(message);
+    await expect(field).toBeFocused();
+    await expect(field).toHaveAttribute('aria-invalid', 'true');
+    await expect(field).toHaveAccessibleDescription(new RegExp(message));
     await expect(page.locator('#oxt-status table')).toHaveCount(0);
   }
+
+  const audit = await new AxeBuilder({ page }).include('#oxt-query').include('#oxt-status')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(audit.violations).toEqual([]);
+
+  await run(page, 'audit AND breach');
+  await expect(field).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(field).not.toHaveAttribute('aria-describedby');
+  await expect(page.locator('#oxt-status')).toContainText('[d02, d22]');
 });
 
 test('a crypto execution error never claims pre-transmission grammar rejection', async ({ page }) => {
