@@ -106,6 +106,9 @@ export function renderFuzzy(lesson: FuzzySearchLesson): HTMLElement {
         inFlight = false;
         runButton.removeAttribute('aria-disabled');
         runButton.setAttribute('aria-busy', 'false');
+        if (operation !== generation) {
+          resetEvidence('The earlier comparison finished. It may already have reached an isolated comparison server. Run the displayed word and threshold to create new evidence.');
+        }
       }
     })();
   });

@@ -28,3 +28,42 @@ test('a rejected fuzzy word receives focus and describes the error', async ({ pa
   await expect(word).not.toHaveAccessibleDescription(/Use ASCII letters a–z only/);
   await expect(result).toContainText('Input changed; run the displayed word');
 });
+
+test('a retired fuzzy comparison announces when retry is available', async ({ page }) => {
+  await page.goto('.');
+  const word = page.getByRole('textbox', { name: 'Search word', exact: true });
+  const run = page.getByRole('button', { name: 'Run exact and fuzzy search', exact: true });
+  const result = page.getByRole('status', { name: 'Fuzzy search comparison result' });
+  await expect(run).toBeEnabled();
+  // Interrupt the first cryptographic operation before it can send a query.
+  await page.evaluate(() => {
+    Object.defineProperty(crypto.subtle, 'sign', {
+      configurable: true,
+      value: () => new Promise<ArrayBuffer>((_, reject) => {
+        document.addEventListener('finish-retired-comparison', () => {
+          reject(new Error('Test stopped the comparison before transmission'));
+        }, { once: true });
+        document.documentElement.dataset.fuzzySignPaused = 'true';
+      }),
+    });
+  });
+
+  await word.fill('audit');
+  await run.press('Enter');
+  await expect(page.locator('html')).toHaveAttribute('data-fuzzy-sign-paused', 'true');
+  await word.fill('a1');
+  await expect(run).toBeDisabled();
+  await expect(result).toContainText('wait for it to finish');
+  await page.evaluate(() => document.dispatchEvent(new Event('finish-retired-comparison')));
+  await expect(run).toBeEnabled();
+  await expect(result).toContainText('The earlier comparison finished');
+  await expect(result).toContainText('Run the displayed word and threshold');
+  await expect(result).not.toContainText('wait for it to finish');
+  await expect(result.locator('table')).toHaveCount(0);
+  await expect(word).toBeFocused();
+
+  await run.press('Enter');
+  await expect(result).toContainText('QUERY REJECTED BEFORE TRANSMISSION');
+  await expect(word).toBeFocused();
+  await expect(result.locator('table')).toHaveCount(0);
+});

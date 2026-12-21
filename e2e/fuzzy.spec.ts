@@ -220,7 +220,7 @@ test('editing input during WebCrypto work cannot restore a stale result', async 
   await expect(page.locator('#fuzzy-status')).toContainText('retired WebCrypto work');
   await expect(page.locator('#fuzzy-run')).toBeDisabled();
   await expect(page.locator('#fuzzy-run')).toBeEnabled();
-  await expect(page.locator('#fuzzy-status')).toContainText('retired WebCrypto work');
+  await expect(page.locator('#fuzzy-status')).toContainText('The earlier comparison finished');
   await expect(page.locator('#fuzzy-status')).not.toContainText(
     'NEIGHBORHOOD LINKED FROM OPAQUE TOKENS',
   );
