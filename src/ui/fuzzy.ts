@@ -51,8 +51,14 @@ export function renderFuzzy(lesson: FuzzySearchLesson): HTMLElement {
   };
   resetEvidence();
 
+  const clearQueryError = (): void => {
+    query.removeAttribute('aria-invalid');
+    query.setAttribute('aria-describedby', 'fuzzy-input-note');
+  };
+
   const retire = (): void => {
     generation += 1;
+    clearQueryError();
     resetEvidence(
       inFlight
         ? 'Input changed. The retired WebCrypto work may already have reached an isolated comparison server; wait for it to finish before running the displayed input.'
@@ -71,6 +77,7 @@ export function renderFuzzy(lesson: FuzzySearchLesson): HTMLElement {
       inFlight = true;
       runButton.setAttribute('aria-disabled', 'true');
       runButton.setAttribute('aria-busy', 'true');
+      clearQueryError();
       clear(status);
       status.append(el('p', { class: 'note', text: 'Running one exact query and three isolated fuzzy-threshold alternatives…' }));
       try {
@@ -80,16 +87,21 @@ export function renderFuzzy(lesson: FuzzySearchLesson): HTMLElement {
       } catch (error) {
         if (operation !== generation) return;
         clear(status);
-        status.append(
-          error instanceof FuzzyInputError
-            ? verdict('warn', '!', 'QUERY REJECTED BEFORE TRANSMISSION', error.message)
-            : verdict(
-                'warn',
-                '!',
-                'FUZZY COMPARISON FAILED',
-                `The computation did not complete. No partial output is a search result. ${errorMessage(error)}`,
-              ),
-        );
+        if (error instanceof FuzzyInputError) {
+          const feedback = verdict('warn', '!', 'QUERY REJECTED BEFORE TRANSMISSION', error.message);
+          feedback.id = 'fuzzy-query-error';
+          status.append(feedback);
+          query.setAttribute('aria-invalid', 'true');
+          query.setAttribute('aria-describedby', 'fuzzy-input-note fuzzy-query-error');
+          if (document.activeElement === runButton) query.focus();
+        } else {
+          status.append(verdict(
+            'warn',
+            '!',
+            'FUZZY COMPARISON FAILED',
+            `The computation did not complete. No partial output is a search result. ${errorMessage(error)}`,
+          ));
+        }
       } finally {
         inFlight = false;
         runButton.removeAttribute('aria-disabled');
