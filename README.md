@@ -223,7 +223,7 @@ Beyond the KATs, the suite covers: index construction (one posting per keyword�
 
 ## Performance
 
-In this direct SSE index, the server makes one lookup per returned posting plus one final miss, including for a query with no match. Build cost and end-to-end browser time are separate measurements. Exhibit 6 measures it live — 50 full searches, each covering token derivation, address probing, AES-GCM posting decryption and document fetch — and reports total elapsed time divided by 50, including updates to the page. The 14 keywords cycle in order, so the first eight occur four times and the remaining six occur three times. The lab does not time a plaintext index or measure relative overhead.
+In this direct SSE index, the server makes one lookup per returned posting plus one final miss, including for a query with no match. Exhibit 6 times 50 queries in the browser. Each query derives a token, probes the index, decrypts the postings with AES-GCM, and fetches the sealed document bodies from the simulated server. The timer reports total elapsed time divided by 50 and includes page updates. Opening the document bodies and checking answer completeness happen separately from the timed batch. The 14 keywords cycle in order, so the first eight occur four times and the remaining six occur three times. The lab does not time a plaintext index or measure relative overhead.
 
 The attacks are comparably cheap: the count attack is a table lookup, and the IKK annealing (8 restarts × 12,000 iterations, plus a greedy polish) resolves 14 tokens in tens of milliseconds. Being cheap to attack is the point.
 
