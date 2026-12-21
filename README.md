@@ -248,3 +248,16 @@ The MUSE run generates one teaching Paillier key, performs real BLS12-381 pairin
 ## Low-leakage query recovery — 15 November 2026
 
 [Your Keywords Know Each Other: Breaking SSE with <1% Leaked Documents](https://www.usenix.org/conference/usenixsecurity26/presentation/bian-mingyu) (Bian, Wang, Xu, Huang and Zhou, USENIX Security 2026) presents Whisper, a passive known-data attack on the access and volume patterns that starts from a leaked 0.1%–1% of the document set and densifies the resulting sparse keyword co-occurrence matrix with LLM-synthesised documents and pre-trained embeddings; the paper reports correct query recovery of 36–49% at 0.1% leakage, against 17–27% for the prior state-of-the-art attacks it measures, and above 80% on most datasets at 1%, with volume hiding having negligible effect and response padding to multiples of 500 degrading but not stopping recovery. Exhibit 4 still runs only the count attack and IKK annealing over this 24-document, 14-keyword vault with handwritten or sampled auxiliary statistics, uses no language model or embedding, and does not implement Whisper, so its recovery figures say nothing about the paper's results or about how a real corpus would fare under its attack.
+
+## Further reading
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+- **AES component.** National Institute of Standards and Technology (US). Advanced Encryption Standard (AES). FIPS 197, updated 2023. [doi:10.6028/NIST.FIPS.197-upd1](https://doi.org/10.6028/NIST.FIPS.197-upd1). The defining AES construction specification for the component named in the lab.
+- **SHA-2 component.** National Institute of Standards and Technology (US). Secure Hash Standard (SHS). FIPS 180-4, NIST, 2015. [doi:10.6028/NIST.FIPS.180-4](https://doi.org/10.6028/NIST.FIPS.180-4). The defining SHA-256 and SHA-512 function specification for the hash component.
+- **HMAC component.** H. Krawczyk, M. Bellare, R. Canetti. HMAC: Keyed-Hashing for Message Authentication. RFC 2104, 1997. [doi:10.17487/RFC2104](https://doi.org/10.17487/RFC2104). The defining keyed-hash message-authentication construction.
+- **ristretto255 component.** H. de Valence, J. Grigg, M. Hamburg, I. Lovecruft, G. Tankersley, F. Valsorda. The ristretto255 and decaf448 Groups. RFC 9496, RFC Editor, 2023. [doi:10.17487/RFC9496](https://doi.org/10.17487/RFC9496). The prime-order group encoding specification for the named curve-group component.
+
+<!-- END GENERATED FURTHER READING -->
+
+The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.

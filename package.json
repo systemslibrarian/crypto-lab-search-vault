@@ -3,17 +3,19 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Executable searchable encryption in the browser — exact SSE leakage, bounded OXT, PEKS guessing, fuzzy leakage, and multi-user collusion.",
+  "description": "Executable searchable encryption in the browser \u2014 exact SSE leakage, bounded OXT, PEKS guessing, fuzzy leakage, and multi-user collusion.",
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:mutations": "node scripts/fuzzy-mutations.mjs && node scripts/muse-mutations.mjs",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run reading:check && tsc --noEmit && vite build",
     "preview": "vite preview",
     "test:a11y": "playwright test",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "reading:write": "node scripts/reading-sync.mjs write",
+    "reading:check": "node scripts/reading-sync.mjs check"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
