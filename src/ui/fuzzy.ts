@@ -4,7 +4,7 @@ import type {
   FuzzySearchLesson,
   ThresholdTrace,
 } from '../fuzzy/lesson';
-import { FuzzyInputError } from '../fuzzy/core';
+import { FuzzyInputError, normalizeFuzzyWord } from '../fuzzy/core';
 import { badge, clear, el, labelled, panel, scrollRegion, shortHex, verdict } from './dom';
 
 export function renderFuzzy(lesson: FuzzySearchLesson): HTMLElement {
@@ -56,8 +56,25 @@ export function renderFuzzy(lesson: FuzzySearchLesson): HTMLElement {
     query.setAttribute('aria-describedby', 'fuzzy-input-note');
   };
 
+  const showQueryError = (title: string, message: string): void => {
+    const feedback = verdict('warn', '!', title, message);
+    feedback.id = 'fuzzy-query-error';
+    status.replaceChildren(feedback);
+    query.setAttribute('aria-invalid', 'true');
+    query.setAttribute('aria-describedby', 'fuzzy-input-note fuzzy-query-error');
+  };
+
   const retire = (): void => {
     generation += 1;
+    if (query.hasAttribute('aria-invalid')) {
+      try {
+        normalizeFuzzyWord(query.value);
+      } catch (error) {
+        if (!(error instanceof FuzzyInputError)) throw error;
+        showQueryError('CHECK THE SEARCH WORD', error.message);
+        return;
+      }
+    }
     clearQueryError();
     resetEvidence(
       inFlight
@@ -88,11 +105,7 @@ export function renderFuzzy(lesson: FuzzySearchLesson): HTMLElement {
         if (operation !== generation) return;
         clear(status);
         if (error instanceof FuzzyInputError) {
-          const feedback = verdict('warn', '!', 'QUERY REJECTED BEFORE TRANSMISSION', error.message);
-          feedback.id = 'fuzzy-query-error';
-          status.append(feedback);
-          query.setAttribute('aria-invalid', 'true');
-          query.setAttribute('aria-describedby', 'fuzzy-input-note fuzzy-query-error');
+          showQueryError('QUERY REJECTED BEFORE TRANSMISSION', error.message);
           if (document.activeElement === runButton) query.focus();
         } else {
           status.append(verdict(

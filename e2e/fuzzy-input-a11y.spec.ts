@@ -15,6 +15,16 @@ test('a rejected fuzzy word receives focus and describes the error', async ({ pa
   await expect(word).toHaveAccessibleDescription(/accepts 3–12 ASCII letters.*Use ASCII letters a–z only/);
   await expect(result.locator('table')).toHaveCount(0);
 
+  await page.getByLabel('Edit threshold').selectOption('2');
+  await expect(word).toHaveAttribute('aria-invalid', 'true');
+  await expect(word).toHaveAccessibleDescription(/Use ASCII letters a–z only/);
+
+  await word.fill('ab');
+  await expect(word).toHaveAttribute('aria-invalid', 'true');
+  await expect(word).toHaveAccessibleDescription(/Use a word from 3 through 12 letters/);
+  await expect(word).not.toHaveAccessibleDescription(/Use ASCII letters a–z only/);
+  await expect(result.locator('table')).toHaveCount(0);
+
   const scan = await new AxeBuilder({ page })
     .include('#fuzzy-query')
     .include('#fuzzy-status')
@@ -22,7 +32,7 @@ test('a rejected fuzzy word receives focus and describes the error', async ({ pa
     .analyze();
   expect(scan.violations).toEqual([]);
 
-  await word.fill('audit');
+  await word.fill(' Audit ');
   await expect(word).not.toHaveAttribute('aria-invalid', 'true');
   await expect(word).toHaveAccessibleDescription(/accepts 3–12 ASCII letters/);
   await expect(word).not.toHaveAccessibleDescription(/Use ASCII letters a–z only/);
