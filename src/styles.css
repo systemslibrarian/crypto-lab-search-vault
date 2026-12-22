@@ -766,6 +766,50 @@ details[open] > summary {
 /* Long auxiliary-model names must fit the control area on narrow screens. */
 .control-group { min-width: 0; max-width: 100%; }
 #app .control-group select { min-width: 0; max-width: 100%; width: 100%; }
+/* A text box may shrink too. At 320px the search box made the whole page scroll sideways. */
+#app .control-group input[type='text'] { min-width: 0; }
+
+/* ---- Student Challenge (the shared panel brings its own stylesheet) ---- */
+#app > .challenge-callout {
+  margin: 0 0 1.4rem;
+  background-color: color-mix(in oklab, var(--accent) 12%, var(--surface));
+}
+.challenge-callout a { font-weight: 700; }
+#challenge {
+  /* The shared panel reads these names. They point at this lab's own colours. */
+  --student-accent: var(--accent-solid);
+  --student-accent-hover: var(--accent-text);
+  --student-accent-ink: var(--ink-on-accent);
+  --student-bg: var(--bg);
+  --student-bg-raised: var(--surface-2);
+  --student-surface: var(--surface);
+  --student-surface-2: var(--surface-2);
+  --student-surface-3: var(--border);
+  --student-border: var(--border);
+  --student-border-strong: var(--control-border);
+  --student-text: var(--text);
+  --student-text-dim: var(--text);
+  --student-text-muted: var(--text-dim);
+  --student-neutral: var(--text);
+  --student-neutral-bg: var(--surface-2);
+  --student-ok: var(--ok-text);
+  --student-ok-bg: color-mix(in oklab, var(--ok-text) 8%, var(--surface));
+  --student-ok-ink: var(--text);
+  --student-warning: var(--warn-text);
+  --student-warning-bg: color-mix(in oklab, var(--warn-text) 8%, var(--surface));
+  --student-alarm: var(--alarm-text);
+  --student-alarm-bg: color-mix(in oklab, var(--alarm-text) 8%, var(--surface));
+  --student-alarm-ink: var(--text);
+  --student-display: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  /* The same width as the exhibits above. */
+  width: calc(100% - 2 * clamp(1rem, 3vw, 2rem));
+  max-width: calc(1120px - 2 * clamp(1rem, 3vw, 2rem));
+  margin: 0 auto 1.5rem;
+  padding: 1.1rem 1.25rem 1.35rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  scroll-margin-top: 5rem;
+}
 
 #further-reading, #further-reading * { box-sizing: border-box; }
 #further-reading {

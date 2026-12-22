@@ -10,7 +10,7 @@ Executable searchable encryption across five query models: a symmetric encrypted
 
 ## What It Is
 
-An encrypted inverted index, built and searched in your browser, plus published attacks that turn its leakage back into queries. A bounded two-keyword OXT extension compares one structured conjunction with two independent SSE searches. A focused PEKS extension separates public sender, recipient, and server roles with real BLS12-381 pairings. A fuzzy-search lesson compares exact SSE with a deletion-gram candidate index and makes added similarity leakage executable. The final lesson separates writers from readers, propagates one colluding reader’s known label through a real pairing-based iterative-testing transcript, and compares that leak with a bounded two-server split.
+An encrypted inverted index, built and searched in your browser, plus published attacks that turn its leakage back into queries. A bounded two-keyword OXT extension compares one structured conjunction with two independent SSE searches. A focused PEKS extension separates public sender, recipient, and server roles with real BLS12-381 pairings. A fuzzy-search lesson compares exact SSE with a deletion-gram candidate index and makes added similarity leakage executable. The final lesson separates writers from readers, propagates one colluding reader’s known label through a real pairing-based iterative-testing transcript, and compares that leak with a bounded two-server split. In the **Challenge**, students write their own attack in Python and measure how often it recovers every searched keyword.
 
 The scheme is a single-keyword SSE construction in the Song–Wagner–Perrig (2000) / Curtmola–Garay–Kamara–Ostrovsky (SSE-1, 2006) style, with real primitives throughout:
 
@@ -79,6 +79,32 @@ That third item is the subject of the demo. Exhibit 2 also contains a separate d
 10. **Multi-user search — known-query collusion versus split trust** — execute reader/writer role and authorization refusals, build an iterative-testing equality graph from real pairing matches, propagate one colluding reader’s `audit` label beyond its permission, then compare QM, DH, reader and combined views from a blinded ZGBF/Paillier run.
 
 Plus a **scope** panel stating what is real, what is scaled down, what this does not prove, and what is deliberately out of scope.
+
+After the exhibits comes the **Challenge**: students do the work of Exhibit 5 with their own Python program.
+
+---
+
+## Challenge: Name Every Search in Python
+
+The [Challenge panel](https://systemslibrarian.github.io/crypto-lab-search-vault/#challenge) lets students write and run Python in the page. It has one exercise, at intermediate level.
+
+The student is the server. In every game the client searches for each of the 14 keywords once, in a random order. The program receives the server's log (14 tokens and the document ids that each query returned) and exact public numbers: in how many documents each keyword is (its volume), and how many documents contain two keywords (their overlap). It returns one keyword for each token.
+
+**How to win.** No name may be wrong, and every query needs a name. Every result also says how many of the 14 names are right. An error, a wrong return type or a timeout is never a win.
+
+| Program | Right names | Games won |
+| --- | --- | --- |
+| Compares volumes and overlaps (the worked solution) | 14 of 14 | all |
+| Compares only volumes and guesses among equal ones | 5 of 14 on average | 1 in 17,280 |
+| Gives the keywords to the tokens in the order of the list (the starter) | 1 of 14 on average | 1 in 14!, about 1 in 87 billion |
+
+Only two keywords have a volume of their own. The other twelve share the volumes 3, 4 and 5 in groups of four, five and three, so there are 4! · 5! · 3! = 17,280 ways to assign them. The overlaps leave exactly one of these assignments. This is the count attack of Cash, Grubbs, Perry and Ristenpart (CCS 2015). Exhibit 4 runs only its first step, the volumes, and compares the overlaps with a different method, the IKK attack.
+
+**New in every game:** the vault keys (and so every token), the document ids, the order of the documents and the order of the searches. The contents of the 24 documents stay the same. The public numbers are exact, which is the best case for the attacker. The lab has no running scheme that hides which documents a query returns, so the Challenge explains this defence but does not run it.
+
+The index, the server, its log and the scoring function are the ones that the exhibits use, in `src/sse/`. The rules of the game are in `src/challenge/keyword-recovery.ts`. Python runs in the browser with Pyodide, which is served from this site and is loaded only after the first run.
+
+**Python kit.** The panel links to `search-vault-python-kit.zip`, which plays the same game on your own computer. It needs Python 3.10 or newer and nothing else. Its source is in [`python/`](python/), with its own [README](python/README.md).
 
 ---
 
@@ -151,6 +177,7 @@ For multi-user encrypted search, access control and query privacy are separate o
 
 ### Primary sources and construction boundary
 
+- Cash, Grubbs, Perry, and Ristenpart, [*Leakage-Abuse Attacks Against Searchable Encryption*](https://doi.org/10.1145/2810103.2813700), CCS 2015 ([ePrint 2016/718](https://eprint.iacr.org/2016/718)) — the count attack that the Challenge asks for.
 - Cash, Jarecki, Jutla, Krawczyk, Roşu, and Steiner, [*Highly-Scalable Searchable Symmetric Encryption with Support for Boolean Queries*](https://eprint.iacr.org/2013/169), CRYPTO 2013 — OXT construction, cross-tags, and conjunctive-search leakage basis.
 - Li, Wang, Wang, Cao, Ren, and Lou, [*Enabling Efficient Fuzzy Keyword Search over Encrypted Data in Cloud Computing*](https://eprint.iacr.org/2009/593), ePrint 2009/593 / INFOCOM 2010 — §3.4’s edit-distance definition, §4.2 Algorithm 2’s deletion-gram sets, §5.1’s listing route, and §6’s completeness, false-positive, and fuzzy query-overlap trace. This lab uses an exact-map HMAC/AES-GCM adapter rather than reproducing the paper’s trie or performance evaluation.
 - Van Rompay, Molva, and Önen, [*A Leakage-Abuse Attack Against Multi-User Searchable Encryption*](https://petsymposium.org/popets/2017/popets-2017-0034.pdf), PoPETs 2017(3), §§3.1–4.2 and Figure 2 — iterative testing, the keyword-access-pattern equivalence graph, user/server collusion and known-label propagation.
@@ -177,9 +204,10 @@ The original Boneh et al. PEKS paper uses a symmetric pairing. This implementati
 ```bash
 npm install
 npm run dev          # http://localhost:5173
-npm test             # unit tests, including the spec KATs
+npm test             # Python kit tests and unit tests, including the spec KATs
 npm run build        # typecheck + production build
 npm run test:mutations # clean baselines plus 33 fuzzy/MUSE source mutations
+npm run test:challenge-mutations # proves that the Challenge tests notice a broken rule
 npm run test:a11y    # axe-core WCAG 2.1 AA gate against the production build
 npm run test:e2e     # the same Playwright run, including the functional claims suite
 ```
@@ -200,7 +228,7 @@ Both Playwright scripts build first and start `vite preview` on port **4237** au
 
 ## Build & Verify
 
-**232 unit tests in 23 files**, all passing, run by `npm test` and gating the deploy. Exhibit 9 adds 29 tests for the published gram example, bounded exhaustive completeness, cross-checks between distinct rolling-row and full-matrix Levenshtein implementations, index/query/response accounting, candidate filtering, final-document equality and server-bound access requests, retained opaque query bundles, server-visible overlap inference, invalid input, ciphertext binding, and isolated transcripts. Exhibit 10 adds 23 tests for pairing delegation, atomic authorization, known-label propagation, Paillier packing and selector randomization, ZGBF construction and aborts, split-server views, fresh query bytes, result-envelope binding, role separation, and a plaintext result oracle. Two clean-baseline mutation gates then apply 33 concrete source faults one at a time, require each named owning test to fail, restore exact source bytes, and re-run each unmodified baseline.
+**250 unit tests in 25 files**, all passing, run by `npm test` and gating the deploy. Exhibit 9 adds 29 tests for the published gram example, bounded exhaustive completeness, cross-checks between distinct rolling-row and full-matrix Levenshtein implementations, index/query/response accounting, candidate filtering, final-document equality and server-bound access requests, retained opaque query bundles, server-visible overlap inference, invalid input, ciphertext binding, and isolated transcripts. Exhibit 10 adds 23 tests for pairing delegation, atomic authorization, known-label propagation, Paillier packing and selector randomization, ZGBF construction and aborts, split-server views, fresh query bytes, result-envelope binding, role separation, and a plaintext result oracle. Two clean-baseline mutation gates then apply 33 concrete source faults one at a time, require each named owning test to fail, restore exact source bytes, and re-run each unmodified baseline.
 
 **19 published positive known-answer cases plus all 29 RFC 9496 invalid encodings:**
 
@@ -217,7 +245,9 @@ Beyond the KATs, the suite covers: index construction (one posting per keyword�
 
 **Functional browser gate:** `e2e/claims.spec.ts` drives the production build and asserts each SSE number against other rendered evidence rather than constants. `e2e/query-integrity.spec.ts` separately drives all four integrity cases plus unindexed-keyword refusal. `e2e/oxt.spec.ts` cross-checks rendered query volumes and counts against actual rows and match badges, measures naïve repeat-token flags, compares every full stag/xtoken/candidate byte under reversed operands, requires invalid input to clear evidence, distinguishes parser rejection from crypto execution failure, pins all five controlled traces and all four ORAM rows, and proves an in-flight completion cannot restore stale evidence. `e2e/peks.spec.ts` proves the sender/server record counts agree, repeated-word tag bytes differ in that measured run, every server tag receives `Test`, matched rows equal the verdict and ledger, repeated trapdoors match in all 48 bytes, the attack headline equals its first passing row, bounded misses make no security claim, build failure keeps dependent controls disabled, an in-flight attack cannot restore evidence after its trapdoor is retired, and a rebuild retires all prior-key evidence. `e2e/fuzzy.spec.ts` independently recomputes deletion grams, edit distances, threshold candidate sets, storage rows, response hits, and error rates; verifies the threshold-2 false positive is filtered before document access; and exercises zero-threshold, invalid-input, retired-evidence, and in-flight stale-completion controls. `e2e/muse.spec.ts` derives the authorized matching rows from the rendered plaintext oracle, checks that every rejected operation leaves the transcript unchanged, follows the known-label equality class, reconciles result/false-positive rows with shuffled response positivity, checks the explicit combined-server failure view, compares full repeated-query bytes, and exercises key-generation failure. Uncaught page or console errors fail the run.
 
-**Accessibility gate:** `@axe-core/playwright` scans the production build for WCAG 2.1 A/AA violations in the supported dark theme at desktop and 380px. The shared drive scans 44 learner states per viewport, including OXT arrival, valid and reversed queries, rejected grammar, controlled traces, the PEKS arrival/build/query/repeat/attack states, five fuzzy-search success/control/error states, and the generated MUSE role, attack, split-view and collusion evidence. Arithmetic text and control contrast, non-text contrast ratchets, keyboard-reachable scrollers, focus visibility, reduced motion, unique landmarks, and horizontal reflow are separate enforced oracles. Zero new violations are required; a regression blocks deployment.
+**Challenge checks:** 12 of the unit tests belong to the Challenge. The Python kit has 11 tests of its own, and `npm test` runs them first. `e2e/challenge.spec.ts` runs real Python in the page. `npm run test:challenge-mutations` puts 32 deliberate mistakes into the rules of the game, one at a time. Each one changes the production build and makes a named test fail. The measured hashes are in `mutation-evidence-challenge.json`. `python/fixtures/keyword-recovery.json` holds one complete game that the page and the kit must both reproduce. Its tokens come from the OpenSSL command line and its overlaps from SQLite, not from this lab's code.
+
+**Accessibility gate:** `@axe-core/playwright` scans the production build for WCAG 2.1 A/AA violations in the supported dark theme at desktop and 380px. The shared drive scans 46 learner states per viewport, including OXT arrival, valid and reversed queries, rejected grammar, controlled traces, the PEKS arrival/build/query/repeat/attack states, five fuzzy-search success/control/error states, the generated MUSE role, attack, split-view and collusion evidence, and the Challenge after a finished run and after an error. Arithmetic text and control contrast, non-text contrast ratchets, keyboard-reachable scrollers, focus visibility, reduced motion, unique landmarks, and horizontal reflow are separate enforced oracles. Zero new violations are required; a regression blocks deployment.
 
 ---
 

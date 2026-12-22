@@ -206,7 +206,8 @@ test('editing input during WebCrypto work cannot restore a stale result', async 
     Object.defineProperty(crypto.subtle, 'sign', {
       configurable: true,
       value: async (...args: unknown[]) => {
-        await new Promise((resolve) => setTimeout(resolve, 5));
+        // Long enough that the edit below still arrives during the work on a busy machine.
+        await new Promise((resolve) => setTimeout(resolve, 200));
         return original(...args);
       },
     });

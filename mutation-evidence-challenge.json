@@ -1,0 +1,202 @@
+{
+  "recordedAt": "2026-12-22T08:32:32.664Z",
+  "testFile": "src/challenge/keyword-recovery.test.ts",
+  "sourceSha256": "15a0b6d4ced40a23facc3f981fc33323b9a640c5255a31e69c638735df478b48",
+  "baselineArtifactSha256": "e755f3bf66ae15f9747566ea0fe071739b21ddf60ec659588462ff8d01d567a7",
+  "restoredArtifactSha256": "e755f3bf66ae15f9747566ea0fe071739b21ddf60ec659588462ff8d01d567a7",
+  "mutations": [
+    {
+      "name": "wrong names are dropped from the win",
+      "file": "src/challenge/keyword-recovery.ts",
+      "artifactSha256": "a99623453fe0bf90b302d4e34e7e4fdc1422a81b7b452a25f099ef0d2f6dcaef",
+      "failedTest": "needs right names and a name for every query, each on its own"
+    },
+    {
+      "name": "queries without a name are dropped from the win",
+      "file": "src/challenge/keyword-recovery.ts",
+      "artifactSha256": "eceb4182ba96499e8f4acc74565721063fcabef07a1be885d14e2791cc3b5fd1",
+      "failedTest": "needs right names and a name for every query, each on its own"
+    },
+    {
+      "name": "one wrong name is allowed",
+      "file": "src/challenge/keyword-recovery.ts",
+      "artifactSha256": "97875272ce0b08d08d65efc8a3fdb30703685e3759c1e5ec1d4d2e39a75d6843",
+      "failedTest": "needs right names and a name for every query, each on its own"
+    },
+    {
+      "name": "one query without a name is allowed",
+      "file": "src/challenge/keyword-recovery.ts",
+      "artifactSha256": "6c3d394d8ab676867289fc5cb559ce9a029e804f370ad6847cc893cda0a7f0b6",
+      "failedTest": "needs right names and a name for every query, each on its own"
+    },
+    {
+      "name": "every name counts as right",
+      "file": "src/challenge/keyword-recovery.ts",
+      "artifactSha256": "6e11f8d24b954077a713dd166818319cf9da312bab771870c431e785e54630ad",
+      "failedTest": "needs right names and a name for every query, each on its own"
+    },
+    {
+      "name": "the score counts names instead of right names",
+      "file": "src/challenge/keyword-recovery.ts",
+      "artifactSha256": "85c1b8f124f33053bbb04e6e295383f2c470fc77562326cedbeda1ece4d0b0fb",
+      "failedTest": "needs right names and a name for every query, each on its own"
+    },
+    {
+      "name": "the judge pays for complete answers",
+      "file": "src/challenge/keyword-recovery.ts",
+      "artifactSha256": "523ff15e914f50e2c3a202af93622ae0eb122bad9aa77a730b0cc854198f4902",
+      "failedTest": "is won by comparing overlaps in fresh games and never by volumes alone"
+    },
+    {
+      "name": "one more call to info() is allowed",
+      "file": "src/challenge/keyword-recovery.ts",
+      "artifactSha256": "f30e73e635db1176a8c9076089bb45c1ec7b80294a0076d953c12d4132861908",
+      "failedTest": "pins the numbers of the game and every value that info() gives"
+    },
+    {
+      "name": "document ids start somewhere else",
+      "file": "src/challenge/keyword-recovery.ts",
+      "artifactSha256": "7f6bb5fd5060ccb2fc38abb9c8df669d6244ddb181ed81695fe82f4b72cd449d",
+      "failedTest": "pins the numbers of the game and every value that info() gives"
+    },
+    {
+      "name": "fewer document ids are possible",
+      "file": "src/challenge/keyword-recovery.ts",
+      "artifactSha256": "c6ef498a752a984f9011820f7c1815555ba1b5480cbf5f11fb1be76b1513e4a4",
+      "failedTest": "pins the numbers of the game and every value that info() gives"
+    },
+    {
+      "name": "info() gives the searched keyword away",
+      "file": "src/challenge/keyword-recovery.ts",
+      "artifactSha256": "e4184273f229a579f8073fe2607ff4237b7bf5af3b40f07a7e433c48d221379f",
+      "failedTest": "pins the numbers of the game and every value that info() gives"
+    },
+    {
+      "name": "info() hands out the volumes that the judge uses",
+      "file": "src/challenge/keyword-recovery.ts",
+      "artifactSha256": "40719dc768da0e43fb4d2e11dbf16e22e62c9963d12005b3df2a537d2783afbc",
+      "failedTest": "gives every call its own copy of the public numbers"
+    },
+    {
+      "name": "the overlaps are shares instead of numbers",
+      "file": "src/challenge/keyword-recovery.ts",
+      "artifactSha256": "77bd24822cd54cb39a85c8918d1e3eaf7b53599322d53d8a54acd27820006f11",
+      "failedTest": "reproduces the tokens computed with OpenSSL and the overlaps computed with SQLite"
+    },
+    {
+      "name": "every keyword has the same volume",
+      "file": "src/challenge/keyword-recovery.ts",
+      "artifactSha256": "ce6abe48a663e94bb97caaed563b170aa8bd89fbc03e3adce01dd70e9fbc23ba",
+      "failedTest": "reproduces the tokens computed with OpenSSL and the overlaps computed with SQLite"
+    },
+    {
+      "name": "the server log misses one document of each query",
+      "file": "src/challenge/keyword-recovery.ts",
+      "artifactSha256": "8b10a322a1f3951da8d782275b85f5ed56b93ebd27736abc0c36b01c3b18d1da",
+      "failedTest": "reproduces the tokens computed with OpenSSL and the overlaps computed with SQLite"
+    },
+    {
+      "name": "every game has the same keys",
+      "file": "src/challenge/keyword-recovery.ts",
+      "artifactSha256": "b37f87aad95ed35dfd71c06e6ca5e8b8185efc21616138d592b065063ed2d180",
+      "failedTest": "chooses new keys, new document ids and new orders for every game"
+    },
+    {
+      "name": "the document ids of the lab are kept",
+      "file": "src/challenge/keyword-recovery.ts",
+      "artifactSha256": "d34c52292a2b121fa5d92597a47e806b473b632a4392ecfffeac0eb386a37eb3",
+      "failedTest": "chooses new keys, new document ids and new orders for every game"
+    },
+    {
+      "name": "the documents keep their order",
+      "file": "src/challenge/keyword-recovery.ts",
+      "artifactSha256": "d36be5a75108f8a07bfad7b2efcbd2f892ffdaa6fe31cc8c98f224b9dba0f836",
+      "failedTest": "chooses new keys, new document ids and new orders for every game"
+    },
+    {
+      "name": "the searches keep the order of the keyword list",
+      "file": "src/challenge/keyword-recovery.ts",
+      "artifactSha256": "5f59c6a2f1680a6c15f879b2278ca8a241b357996482bc4397cf093ef601739a",
+      "failedTest": "chooses new keys, new document ids and new orders for every game"
+    },
+    {
+      "name": "a number is read as an empty dictionary",
+      "file": "src/challenge/keyword-recovery.ts",
+      "artifactSha256": "2c0f68a14e97be660b9f18d7811b4eea4e1ede6429ddfa5e16995b1966ed8d4b",
+      "failedTest": "reads an answer strictly and says what to change in it"
+    },
+    {
+      "name": "a list is accepted as an answer",
+      "file": "src/challenge/keyword-recovery.ts",
+      "artifactSha256": "c8d03691624f4e8eefec8cde4cd81b5aae7ed04daa8cbfd595bbd48040d6d89e",
+      "failedTest": "reads an answer strictly and says what to change in it"
+    },
+    {
+      "name": "bytes are accepted as an answer",
+      "file": "src/challenge/keyword-recovery.ts",
+      "artifactSha256": "7641232c31201ae762ba2f574b3c6ce0dbfc72f91b1c9ce344ab6cb99956f967",
+      "failedTest": "reads an answer strictly and says what to change in it"
+    },
+    {
+      "name": "unknown tokens are accepted",
+      "file": "src/challenge/keyword-recovery.ts",
+      "artifactSha256": "4d87fc0e9206fdd95dba89cec1f1aae6ded00868e2de7ac49cc31cfbfb2a8283",
+      "failedTest": "reads an answer strictly and says what to change in it"
+    },
+    {
+      "name": "a name of another type is accepted",
+      "file": "src/challenge/keyword-recovery.ts",
+      "artifactSha256": "6c8477c506a22f8decfe757a1f0d2a791ffed96ab078f28c7beb522cb528c056",
+      "failedTest": "reads an answer strictly and says what to change in it"
+    },
+    {
+      "name": "names that every JavaScript object has are accepted",
+      "file": "src/challenge/keyword-recovery.ts",
+      "artifactSha256": "4bef935295f171c106e364c1628d468ab416ecafa9e20f2e79737465eb4241af",
+      "failedTest": "reads an answer strictly and says what to change in it"
+    },
+    {
+      "name": "info() ignores an argument",
+      "file": "src/challenge/keyword-recovery.ts",
+      "artifactSha256": "ac24fa7aa28582909624ca455868ebf3742e8b915292becba6e70b6a440a0f3e",
+      "failedTest": "stops the game on an argument to info(), too many calls or a second answer"
+    },
+    {
+      "name": "info() has no limit",
+      "file": "src/challenge/keyword-recovery.ts",
+      "artifactSha256": "d71d7227d7910a3fc06551dc7b9391695c1ab689c6cc62e6227331d41eff6f7f",
+      "failedTest": "stops the game on an argument to info(), too many calls or a second answer"
+    },
+    {
+      "name": "the reason for a wrong name is the opposite one",
+      "file": "src/challenge/keyword-recovery.ts",
+      "artifactSha256": "056ba41857c473f589589cd613bac7cbbd0932b86a67f4f3f15c4c03cc041fce",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "a missing name is explained before a wrong one",
+      "file": "src/challenge/keyword-recovery.ts",
+      "artifactSha256": "bc57cae0be874b2facb58e7846bfd26b0985a5598c2eea52092137576ee91f38",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "an empty answer is not explained",
+      "file": "src/challenge/keyword-recovery.ts",
+      "artifactSha256": "c54156ba41627deec067212c138879e42aaf59fc64ab7f09e573b469db93f250",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "the record counts every query as right",
+      "file": "src/challenge/keyword-recovery.ts",
+      "artifactSha256": "d3f6185908dc753289c9fd0c01e0ede7a147c3fd009fad4ff43c4addfdead614",
+      "failedTest": "records the right, wrong and missing names"
+    },
+    {
+      "name": "the record leaves out the queries without a name",
+      "file": "src/challenge/keyword-recovery.ts",
+      "artifactSha256": "4668b7800a01d075851a6865d77e43f1c1c4ab059bf894d4c43b7e6403bf1e61",
+      "failedTest": "records the right, wrong and missing names"
+    }
+  ],
+  "allKilled": true
+}

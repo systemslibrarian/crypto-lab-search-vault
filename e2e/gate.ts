@@ -45,7 +45,7 @@ export const NARROW = { width: 380, height: 800 };
  *     built was overwritten by the next click before anything measured it. The
  *     arrival state, where result regions are still prompts and several
  *     controls ship disabled, was never scanned at all: `driveMain` is called
- *     immediately after `goto`. This gate scans after every one of 44 steps in
+ *     immediately after `goto`. This gate scans after every one of 46 steps in
  *     the supported dark theme at both 1280px and 380px.
  *
  *  4. `violations` IS NOT THE WHOLE ORACLE, and the companion spec that was
@@ -212,7 +212,11 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   // named failure naming the locator.
   page.setDefaultTimeout(20_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+  await page.addInitScript((t) => {
+    // The Challenge runs Python in a sandboxed frame, which has no localStorage.
+    if (window.top !== window) return;
+    localStorage.setItem('theme', t);
+  }, theme);
   /* Not page.goto: a suite that navigates and starts asserting cannot
    * tell this lab's server from anyone else's. See e2e/identity.ts. */
   await assertThisLab(page, '.');
@@ -1129,7 +1133,8 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
 
   // ── Exhibit 10: multi-user roles, KWAP attack, and split trust ───────
   await page.locator('#muse-run').click();
-  await expect(page.locator('#muse-run')).toHaveText('Run another fresh session');
+  // The same wait as in muse.spec.ts: key generation can take more than 5 s on a busy machine.
+  await expect(page.locator('#muse-run')).toHaveText('Run another fresh session', { timeout: 60_000 });
   await expect(page.locator('#muse-status')).toContainText(
     'KNOWN LABEL CROSSED THE AUTHORIZATION GRAPH',
   );
@@ -1157,4 +1162,21 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await page.locator('#attack-run').click();
   await expect(page.getByText('NOTHING TO ATTACK YET')).toBeVisible();
   await scanAt('the attack run with nothing to attack');
+
+  // ── The Challenge ───────────────────────────────────────────────────────
+  // Every folded part open, once with a finished batch and once with a run that
+  // stopped on an error.
+  for (const summary of await page.locator('#challenge summary:visible').all()) await summary.click();
+  await page.locator('#student-load-worked').click();
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', { timeout: 120_000 });
+  await expect(page.locator('#student-wins')).toHaveText('10');
+  await scanAt('the Challenge with a finished batch');
+
+  await page
+    .locator('#student-code')
+    .fill('def recover(oracle) -> dict[str, str]:\n    raise RuntimeError("stopped on purpose")\n');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 120_000 });
+  await scanAt('the Challenge stopped by an error');
 }

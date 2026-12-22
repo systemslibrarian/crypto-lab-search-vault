@@ -1,0 +1,25 @@
+# The 24 documents of the lab's collection. Each line lists the keywords of one document.
+salary bonus
+breach audit
+lawsuit subpoena
+merger acquisition
+layoff salary
+audit invoice
+patent
+invoice contract
+contract merger
+resign salary
+bonus layoff
+harassment lawsuit
+subpoena lawsuit breach
+acquisition audit contract
+breach subpoena
+layoff contract salary
+patent acquisition merger
+resign bonus
+harassment audit
+lawsuit contract
+salary bonus audit
+subpoena breach audit
+merger layoff resign
+patent lawsuit invoice

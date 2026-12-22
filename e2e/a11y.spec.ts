@@ -30,7 +30,8 @@ import {
  * threshold-one recovery, threshold-two false-positive filtering, threshold-zero
  * control, retired evidence, and pre-transmission rejection; plus the MUSE
  * role refusals, keyword-access-pattern propagation, split-trust transcript,
- * and explicit QM/DH collusion boundary. Every state is
+ * and explicit QM/DH collusion boundary; plus the Python Challenge after a
+ * finished batch and after an error. Every state is
  * scanned in the supported dark theme at desktop and phone width.
  *
  * See `gate.ts` for why nothing is injected into the page, why no `<details>` is
