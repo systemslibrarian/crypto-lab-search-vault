@@ -11,7 +11,7 @@
  * A hardcoded expectation would still pass if the page computed nonsense
  * consistently; these do not.
  */
-import { createHmac } from 'node:crypto';
+import { createDecipheriv, createHmac } from 'node:crypto';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -181,6 +181,19 @@ test('exhibit 1: the stepper reveals the address before the sealed row', async (
   expect(await text(ex.locator('.side-server caption'))).toBe(`1 of ${postings} rows shown`);
   await expect(ex.locator('.side-client .value-row.is-pending')).toHaveCount(0);
   await expect(ex.locator('.side-server tbody tr')).toHaveCount(1);
+  const blob = Buffer.from(await value(ex.locator('.side-client'), 'value 0').innerText(), 'hex');
+  const docId = (await ex.locator('.side-client').getByText(/^↓\s+posting 0/).innerText())
+    .split('document ')[1]!;
+  const postingKey = Buffer.from(await value(ex.locator('.side-client'), 'posting key k').innerText(), 'hex');
+  const decipher = createDecipheriv('aes-256-gcm', postingKey, blob.subarray(0, 12));
+  decipher.setAAD(Buffer.from(expectedAddress, 'hex'));
+  decipher.setAuthTag(blob.subarray(-16));
+  expect(Buffer.concat([decipher.update(blob.subarray(12, -16)), decipher.final()]).toString('utf8'))
+    .toBe(docId);
+  expect(blob.length).toBe(12 + Buffer.byteLength(docId, 'utf8') + 16);
+  await expect(ex).toContainText(
+    `Stored value: 12-byte IV + ${Buffer.byteLength(docId, 'utf8')}-byte ciphertext + 16-byte tag.`
+  );
 
   const reset = page.locator('#build-reset');
   await page.locator('#build-all').press('Enter');

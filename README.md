@@ -22,7 +22,7 @@ The scheme is a single-keyword SSE construction in the Song–Wagner–Perrig (2
 | posting value | `AES-256-GCM(k_w, docId)`, AAD = `addr_i` | AES-256-GCM (NIST SP 800-38D) |
 | document body | `AES-256-GCM(k_d, UTF8(title ‖ LF ‖ body))` | AES-256-GCM |
 
-`D(s)` encodes `crypto-lab/search-vault/v1/` followed by `s` as UTF-8. `frame(x)` prepends the byte length `U32BE(len(x))` to `x`. `U32BE` is a four-byte unsigned big-endian encoding. Keywords `w` are UTF-8 bytes after trimming and lowercasing. The document key is `HMAC(K_doc, D("doc-key") ‖ frame(UTF8(docId)))`, and posting plaintexts use UTF-8 document IDs.
+`D(s)` encodes `crypto-lab/search-vault/v1/` followed by `s` as UTF-8. `frame(x)` prepends the byte length `U32BE(len(x))` to `x`. `U32BE` is a four-byte unsigned big-endian encoding. Keywords `w` are UTF-8 bytes after trimming and lowercasing. The document key is `HMAC(K_doc, D("doc-key") ‖ frame(UTF8(docId)))`, and posting plaintexts use UTF-8 document IDs. Each sealed value stores the 12-byte IV followed by the ciphertext and 16-byte tag. The posting address is stored separately and supplied as associated data.
 
 The SSE primitives run through WebCrypto. Keys are generated per session with `crypto.getRandomValues`, held in memory, and never persisted or transmitted.
 

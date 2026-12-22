@@ -7,6 +7,8 @@
  */
 import { el, clear, labelled, panel, scrollRegion, shortHex, verdict } from './dom';
 import { getState } from './state';
+import { IV_LENGTH, TAG_BITS } from '../core/aead';
+import { utf8 } from '../core/bytes';
 import { KEYWORDS, documentsFor } from '../sse/corpus';
 import type { BuildStep } from '../sse/types';
 
@@ -140,6 +142,13 @@ export function renderBuild(): HTMLElement {
         }),
         valueRow(`value ${s.counter}`, s.valueHex, showValue, 'plain'),
       );
+      if (showValue) {
+        clientSide.append(el('p', {
+          class: 'side-note',
+          text: `Stored value: ${IV_LENGTH}-byte IV + ${utf8(s.docId).length}-byte ciphertext + ${TAG_BITS / 8}-byte tag. ` +
+            'The associated data is stored separately as the row address.',
+        }));
+      }
     }
 
     serverSide.append(

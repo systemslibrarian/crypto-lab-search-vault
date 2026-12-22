@@ -5,10 +5,13 @@
  *
  * For keyword w and its i-th matching document:
  *
- *   t_w    = HMAC(kPrf, "token"   ‖ w)          32 bytes — the search token
- *   k_w    = HMAC(kEnc, "posting" ‖ w)          32 bytes — the posting key
- *   addr_i = HMAC(t_w,  "address" ‖ i)          the index label
- *   val_i  = AES-256-GCM(k_w, docId, aad=addr_i)
+ *   t_w    = HMAC(kPrf, D("token")       ‖ frame(w))
+ *   k_w    = HMAC(kEnc, D("posting-key") ‖ frame(w))
+ *   addr_i = HMAC(t_w,  D("address")    ‖ frame(U32BE(i)))
+ *   val_i  = IV ‖ ciphertext ‖ tag, with addr_i as GCM associated data
+ *
+ * D supplies the domain prefix from core/prf.ts. The keyword w and the
+ * encrypted document ID are UTF-8 bytes, with w trimmed and lowercased.
  *
  * The server can recompute addr_i for i = 0,1,2,… once it is handed t_w — and
  * for no other keyword. Binding addr_i in as associated data means a posting
