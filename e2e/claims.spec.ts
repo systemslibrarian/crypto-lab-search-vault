@@ -322,13 +322,29 @@ test('exhibit 2: a keyword outside the index reaches the miss path and names the
 });
 
 test('exhibit 2: an empty query is refused and never reaches the server', async ({ page }) => {
-  await page.locator('#search-input').fill('   ');
-  await page.locator('#search-run').click();
+  await page.setViewportSize({ width: 390, height: 850 });
+  const keyword = page.locator('#search-input');
+  await keyword.fill('   ');
+  await page.locator('#search-run').press('Enter');
 
   await expect(page.locator('#search-outcome')).toContainText('NOTHING TO SEARCH');
   expect(await text(page.locator('#search-outcome'))).toContain('Type a keyword');
+  await expect(keyword).toBeFocused();
+  await expect(keyword).toHaveAttribute('aria-invalid', 'true');
+  await expect(keyword).toHaveAccessibleDescription(/Type a keyword/);
+  await keyword.fill(' ');
+  await expect(keyword).toHaveAttribute('aria-invalid', 'true');
   expect(await text(page.locator('#search-ledger h3'))).toBe('The server’s log — 0 queries observed');
   await expect(page.locator('#search-ledger')).toContainText('No ordinary searches logged yet.');
+  const scan = await new AxeBuilder({ page }).include('#search-input').include('#search-outcome')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+
+  await keyword.fill('breach');
+  await expect(keyword).not.toHaveAttribute('aria-invalid');
+  await expect(keyword).not.toHaveAccessibleDescription(/Type a keyword/);
+  await keyword.press('Enter');
+  await expect(page.locator('#search-ledger h3')).toContainText('1 queries observed');
 });
 
 test('the search reports a logged query separately from a local body check failure', async ({ page }) => {

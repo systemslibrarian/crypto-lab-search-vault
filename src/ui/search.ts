@@ -130,6 +130,8 @@ export function renderSearch(): HTMLElement {
 
   function clearSearchResult(): void {
     showingBatchOutcome = false;
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-describedby');
     clear(clientSide);
     clear(serverSide);
     clear(outcome);
@@ -145,9 +147,12 @@ export function renderSearch(): HTMLElement {
     const keyword = raw.trim().toLowerCase();
     clearSearchResult();
     if (!keyword) {
-      outcome.append(
-        verdict('info', 'ℹ', 'NOTHING TO SEARCH', 'Type a keyword — try one of the suggestions, or a word that is not in the corpus.'),
-      );
+      const notice = verdict('info', 'ℹ', 'NOTHING TO SEARCH', 'Type a keyword — try one of the suggestions, or a word that is not in the corpus.');
+      notice.id = 'search-keyword-error';
+      outcome.append(notice);
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-describedby', notice.id);
+      input.focus();
       return;
     }
 
@@ -453,6 +458,7 @@ export function renderSearch(): HTMLElement {
 
   searchBtn.addEventListener('click', () => void searchCurrentKeyword());
   input.addEventListener('input', () => {
+    if (input.hasAttribute('aria-invalid') && !input.value.trim()) return;
     // Editing a draft retires a single-keyword result. A batch uses
     // the indexed vocabulary, so it keeps its own progress and result.
     if (!showingBatchOutcome && !retiredSingleSearch) {
