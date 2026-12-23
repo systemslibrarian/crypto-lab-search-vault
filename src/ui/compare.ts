@@ -81,7 +81,7 @@ export function renderCompare(): HTMLElement {
           el(
             'tr',
             {},
-            el('th', { scope: 'col', text: '' }),
+            el('th', { scope: 'col', text: 'Comparison criterion' }),
             el('th', { scope: 'col', text: 'SSE (this demo)' }),
             el('th', { scope: 'col', text: 'Path ORAM (example)' }),
             el('th', { scope: 'col', text: 'FHE' }),

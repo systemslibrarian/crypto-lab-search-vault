@@ -710,6 +710,7 @@ test('the comparison separates matching identifiers from decrypted documents', a
   await page.setViewportSize({ width: 390, height: 850 });
   await page.goto('./');
   const table = page.getByRole('table', { name: 'Qualitative comparison. The timer measures only the SSE workload in this browser.' });
+  await expect(table.getByRole('columnheader', { name: 'Comparison criterion' })).toBeVisible();
   const row = table.getByRole('row', { name: /^What the server learns per query/ });
   const sse = row.getByRole('cell').first();
   await expect(sse).toContainText('opaque identifiers of the fetched documents');
