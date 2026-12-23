@@ -14,6 +14,7 @@ export function renderCompare(): HTMLElement {
     'SSE, ORAM, FHE — what each one costs and what each one hides',
     'Three approaches to private database access. Their costs and what they reveal depend on the construction, workload and threat model.',
   );
+  section.tabIndex = -1;
 
   const measureBtn = el(
     'button',

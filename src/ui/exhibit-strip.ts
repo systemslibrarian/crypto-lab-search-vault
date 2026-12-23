@@ -17,7 +17,8 @@ export function mountExhibitStrip(root: ParentNode = document): void {
       const target = document.getElementById(link.hash.slice(1));
       if (!target) continue;
       const top = target.getBoundingClientRect().top;
-      if (top > line) continue;
+      const scrollMargin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+      if (top > Math.max(line, scrollMargin + 1)) continue;
       if (current === null || top > currentTop + 1) {
         current = link;
         currentTop = top;
