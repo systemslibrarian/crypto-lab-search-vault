@@ -1,0 +1,22 @@
+[
+  {
+    "id": "oram-vault",
+    "title": "ORAM Vault"
+  },
+  {
+    "id": "psi-gate",
+    "title": "PSI Gate"
+  },
+  {
+    "id": "fhe-arena",
+    "title": "FHE Arena"
+  },
+  {
+    "id": "ibe-gate",
+    "title": "IBE Gate"
+  },
+  {
+    "id": "pairing-gate",
+    "title": "Pairing Gate"
+  }
+]

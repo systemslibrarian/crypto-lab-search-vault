@@ -216,16 +216,6 @@ Both Playwright scripts build first and start `vite preview` on port **4237** au
 
 ---
 
-## Related Demos
-
-- [crypto-lab-oram-vault](https://systemslibrarian.github.io/crypto-lab-oram-vault/) — Path ORAM: hiding the access pattern this demo leaks.
-- [crypto-lab-psi-gate](https://systemslibrarian.github.io/crypto-lab-psi-gate/) — private set intersection: computing on two private sets without revealing the non-matching elements.
-- [crypto-lab-fhe-arena](https://systemslibrarian.github.io/crypto-lab-fhe-arena/) — fully homomorphic encryption: the expensive end of the same trade-off.
-- [crypto-lab-ibe-gate](https://systemslibrarian.github.io/crypto-lab-ibe-gate/) — the related Type-3 pairing identity in executable Boneh–Franklin IBE.
-- [crypto-lab-pairing-gate](https://systemslibrarian.github.io/crypto-lab-pairing-gate/) — BLS12-381 pairing and RFC 9380 foundations.
-
----
-
 ## Build & Verify
 
 **250 unit tests in 25 files**, all passing, run by `npm test` and gating the deploy. Exhibit 9 adds 29 tests for the published gram example, bounded exhaustive completeness, cross-checks between distinct rolling-row and full-matrix Levenshtein implementations, index/query/response accounting, candidate filtering, final-document equality and server-bound access requests, retained opaque query bundles, server-visible overlap inference, invalid input, ciphertext binding, and isolated transcripts. Exhibit 10 adds 23 tests for pairing delegation, atomic authorization, known-label propagation, Paillier packing and selector randomization, ZGBF construction and aborts, split-server views, fresh query bytes, result-envelope binding, role separation, and a plaintext result oracle. Two clean-baseline mutation gates then apply 33 concrete source faults one at a time, require each named owning test to fail, restore exact source bytes, and re-run each unmodified baseline.
@@ -283,6 +273,12 @@ The MUSE run generates one teaching Paillier key, performs real BLS12-381 pairin
 
 <!-- BEGIN GENERATED FURTHER READING -->
 
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Original SSE definitions and construction.** Reza Curtmola, Juan Garay, Seny Kamara, Rafail Ostrovsky. Searchable Symmetric Encryption: Improved Definitions and Efficient Constructions. Journal of Computer Security 19(5), pp. 895–934, 2011. [doi:10.3233/jcs-2011-0426](https://doi.org/10.3233/jcs-2011-0426). Reviews the security notions for searchable symmetric encryption, proposes stronger definitions and gives constructions secure under them; the single-keyword index that Exhibits 1 to 3 build and observe follows its SSE-1 style.
+- **Leakage-abuse attacks and the count attack.** David Cash, Paul Grubbs, Jason Perry, Thomas Ristenpart. Leakage-Abuse Attacks Against Searchable Encryption. ACM CCS 2015, pp. 668–679, 2015. [doi:10.1145/2810103.2813700](https://doi.org/10.1145/2810103.2813700). Recovers queries and plaintexts from the leakage profiles of searchable-encryption schemes and products, for different levels of server knowledge; its count attack is the first step of Exhibit 4 and the attack the Challenge asks for.
+- **The attacker's auxiliary knowledge.** Marc Damie, Jean-Benoist Léger, Florian Hahn, Andreas Peter. Revisiting the Attacker's Knowledge in Inference Attacks Against Searchable Symmetric Encryption. ACNS 2025, LNCS 15826, pp. 370–399, 2025. [doi:10.1007/978-3-031-95764-2_15](https://doi.org/10.1007/978-3-031-95764-2_15). Studies how the similarity and size of the attacker's auxiliary data affect inference attacks on SSE; Exhibit 4's jittered and independently sampled background statistics explore that question without replicating the paper.
+- **Leakage-abuse attack on multi-user search.** Cédric Van Rompay, Refik Molva, Melek Önen. A Leakage-Abuse Attack Against Multi-User Searchable Encryption. Proceedings on Privacy Enhancing Technologies 2017(3), pp. 168–178, 2017. [doi:10.1515/popets-2017-0034](https://doi.org/10.1515/popets-2017-0034). Shows that many multi-user searchable-encryption schemes leak more than the access pattern and that this extra leakage allows a simple, powerful attack; Exhibit 10 runs it, letting a server and one colluding reader label other readers' queries.
 - **AES component.** National Institute of Standards and Technology (US). Advanced Encryption Standard (AES). FIPS 197, updated 2023. [doi:10.6028/NIST.FIPS.197-upd1](https://doi.org/10.6028/NIST.FIPS.197-upd1). The defining AES construction specification for the component named in the lab.
 - **SHA-2 component.** National Institute of Standards and Technology (US). Secure Hash Standard (SHS). FIPS 180-4, NIST, 2015. [doi:10.6028/NIST.FIPS.180-4](https://doi.org/10.6028/NIST.FIPS.180-4). The defining SHA-256 and SHA-512 function specification for the hash component.
 - **HMAC component.** H. Krawczyk, M. Bellare, R. Canetti. HMAC: Keyed-Hashing for Message Authentication. RFC 2104, 1997. [doi:10.17487/RFC2104](https://doi.org/10.17487/RFC2104). The defining keyed-hash message-authentication construction.
@@ -291,3 +287,15 @@ The MUSE run generates one teaching Paillier key, performs real BLS12-381 pairin
 <!-- END GENERATED FURTHER READING -->
 
 The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
+
+## Related demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [ORAM Vault](https://systemslibrarian.github.io/crypto-lab-oram-vault/)
+- [PSI Gate](https://systemslibrarian.github.io/crypto-lab-psi-gate/)
+- [FHE Arena](https://systemslibrarian.github.io/crypto-lab-fhe-arena/)
+- [IBE Gate](https://systemslibrarian.github.io/crypto-lab-ibe-gate/)
+- [Pairing Gate](https://systemslibrarian.github.io/crypto-lab-pairing-gate/)
+
+<!-- END GENERATED RELATED DEMOS -->

@@ -75,6 +75,76 @@
       "crossrefPages": null,
       "officialSource": "https://www.rfc-editor.org/info/rfc9496",
       "crossrefSource": "https://api.crossref.org/works/10.17487/RFC9496"
+    },
+    {
+      "doi": "10.3233/jcs-2011-0426",
+      "title": "Searchable symmetric encryption: Improved definitions and efficient constructions",
+      "authors": [
+        "Reza Curtmola",
+        "Juan A. Garay",
+        "Seny Kamara",
+        "Rafail Ostrovsky"
+      ],
+      "year": 2011,
+      "venue": "Journal of Computer Security 19(5)",
+      "pages": "895–934",
+      "catalogId": "EP2006-0210",
+      "citation": "Reza Curtmola, Juan Garay, Seny Kamara, Rafail Ostrovsky. Searchable Symmetric Encryption: Improved Definitions and Efficient Constructions. Journal of Computer Security 19(5), pp. 895–934, 2011.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.3233/jcs-2011-0426",
+      "note": "Catalog year is 2006, the year of the IACR ePrint version (2006/210) that gives the row its id; the catalog row's DOI is this Journal of Computer Security version, which OpenAlex dates 2011. The catalog was not edited."
+    },
+    {
+      "doi": "10.1145/2810103.2813700",
+      "title": "Leakage-Abuse Attacks Against Searchable Encryption",
+      "authors": [
+        "David Cash",
+        "Paul Grubbs",
+        "Jason Perry",
+        "Thomas Ristenpart"
+      ],
+      "year": 2015,
+      "venue": "Proceedings of the 22nd ACM SIGSAC Conference on Computer and Communications Security (CCS 2015)",
+      "pages": "668–679",
+      "catalogId": "EP2016-0718",
+      "citation": "David Cash, Paul Grubbs, Jason Perry, Thomas Ristenpart. Leakage-Abuse Attacks Against Searchable Encryption. ACM CCS 2015, pp. 668–679, 2015.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/2810103.2813700",
+      "note": "Catalog year is 2016, the year of the IACR ePrint version (2016/718) that gives the row its id; the catalog row's DOI and venue are the CCS 2015 paper, which OpenAlex dates 2015. The catalog was not edited."
+    },
+    {
+      "doi": "10.1007/978-3-031-95764-2_15",
+      "title": "Revisiting the Attacker’s Knowledge in Inference Attacks Against Searchable Symmetric Encryption",
+      "authors": [
+        "Marc Damie",
+        "Jean-Benoist Léger",
+        "Florian F. W. Hahn",
+        "Andreas Peter"
+      ],
+      "year": 2025,
+      "venue": "Applied Cryptography and Network Security (ACNS 2025), LNCS 15826",
+      "pages": "370–399",
+      "catalogId": "CL3878",
+      "citation": "Marc Damie, Jean-Benoist Léger, Florian Hahn, Andreas Peter. Revisiting the Attacker's Knowledge in Inference Attacks Against Searchable Symmetric Encryption. ACNS 2025, LNCS 15826, pp. 370–399, 2025.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-031-95764-2_15",
+      "note": "OpenAlex has no abstract for this DOI; the note keeps to the title and to the lab's README section on auxiliary-corpus sensitivity."
+    },
+    {
+      "doi": "10.1515/popets-2017-0034",
+      "title": "A Leakage-Abuse Attack Against Multi-User Searchable Encryption",
+      "authors": [
+        "Cédric Van Rompay",
+        "Refik Molva",
+        "Melek Önen"
+      ],
+      "year": 2017,
+      "venue": "Proceedings on Privacy Enhancing Technologies 2017(3)",
+      "pages": "168–178",
+      "catalogId": "EP2017-0400",
+      "citation": "Cédric Van Rompay, Refik Molva, Melek Önen. A Leakage-Abuse Attack Against Multi-User Searchable Encryption. Proceedings on Privacy Enhancing Technologies 2017(3), pp. 168–178, 2017.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1515/popets-2017-0034"
     }
   ]
 }
