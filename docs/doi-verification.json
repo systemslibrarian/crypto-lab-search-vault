@@ -128,7 +128,7 @@
       "citation": "Marc Damie, Jean-Benoist Léger, Florian Hahn, Andreas Peter. Revisiting the Attacker's Knowledge in Inference Attacks Against Searchable Symmetric Encryption. ACNS 2025, LNCS 15826, pp. 370–399, 2025.",
       "checkedUtc": "2026-12-23",
       "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-031-95764-2_15",
-      "note": "OpenAlex has no abstract for this DOI; the note keeps to the title and to the lab's README section on auxiliary-corpus sensitivity."
+      "note": "OpenAlex has no abstract for this DOI (nor for its arXiv version 10.48550/arXiv.2504.09879, which OpenAlex merges into it), so the note claims only what the title says and how Exhibit 4 lets the student vary the attacker's auxiliary data."
     },
     {
       "doi": "10.1515/popets-2017-0034",
