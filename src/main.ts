@@ -5,6 +5,7 @@ import { renderChallenge } from './ui/challenge';
 import { renderCompare } from './ui/compare';
 import { renderConjunctive } from './ui/conjunctive';
 import { el } from './ui/dom';
+import { mountExhibitStrip } from './ui/exhibit-strip';
 import { renderFuzzy } from './ui/fuzzy';
 import { renderIntro } from './ui/intro';
 import { renderLeakage } from './ui/leakage-view';
@@ -76,10 +77,14 @@ function startChallenge(): void {
   };
   openOldLinks();
   window.addEventListener('hashchange', openOldLinks);
-  // The browser looked for #challenge before the exhibits above it were drawn, so go there again.
-  if (location.hash === '#challenge') challenge.scrollIntoView({ block: 'start' });
+  // The browser looked for #challenge, or an exhibit linked from the strip, before the exhibits were drawn, so go there again.
+  const target = /^#(challenge|exhibit-\d+)$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
+  if (target) target.scrollIntoView({ block: 'start' });
 }
 
 retry.addEventListener('click', () => void start());
 // The Challenge does not need the vault above. It waits only until the page has its final height.
-void start().finally(startChallenge);
+void start().finally(() => {
+  startChallenge();
+  mountExhibitStrip();
+});

@@ -47,9 +47,11 @@ export function panel(num: string, heading: string, lede: string): {
   body: HTMLElement;
 } {
   const body = el('div');
+  // 'EXHIBIT 4' becomes id="exhibit-4", the target of its link in the exhibit strip (index.html).
+  const exhibit = /^EXHIBIT (\d+)$/.exec(num);
   const section = el(
     'section',
-    { class: 'panel', 'aria-labelledby': `h-${slug(heading)}` },
+    { class: 'panel', id: exhibit ? `exhibit-${exhibit[1]}` : undefined, 'aria-labelledby': `h-${slug(heading)}` },
     el('span', { class: 'panel-num', text: num }),
     el('h2', { id: `h-${slug(heading)}`, text: heading }),
     el('p', { class: 'panel-lede', text: lede }),
