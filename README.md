@@ -104,7 +104,7 @@ Only two keywords have a volume of their own. The other twelve share the volumes
 
 The index, the server, its log and the scoring function are the ones that the exhibits use, in `src/sse/`. The rules of the game are in `src/challenge/keyword-recovery.ts`. Python runs in the browser with Pyodide, which is served from this site and is loaded only after the first run.
 
-**Python kit.** The panel links to `search-vault-python-kit.zip`, which plays the same game on your own computer. It needs Python 3.10 or newer and nothing else. Its source is in [`python/`](python/), with its own [README](python/README.md).
+**Python kit.** The panel links to `search-vault-python-kit.zip`, which plays the same game on your own computer. It needs Python 3.10 or newer and nothing else. Run only your own or trusted Python files. The native kit runs them with your local account’s permissions. Its source is in [`python/`](python/), with its own [README](python/README.md).
 
 ---
 
