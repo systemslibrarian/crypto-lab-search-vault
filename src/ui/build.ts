@@ -18,6 +18,7 @@ export function renderBuild(): HTMLElement {
     'Build the encrypted index',
     'Follow one keyword’s derivation from token to sealed rows. The stepper shows values already computed when the vault loaded.',
   );
+  section.tabIndex = -1;
 
   const select = el(
     'select',

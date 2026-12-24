@@ -18,6 +18,7 @@ export function renderSearch(): HTMLElement {
     'Search it — and watch what the server learns',
     'Run a query against the honest server. It receives a token and logs repeated searches and matching document IDs. These observations can help it infer the keyword.',
   );
+  section.tabIndex = -1;
 
   const input = el('input', {
     type: 'text',
