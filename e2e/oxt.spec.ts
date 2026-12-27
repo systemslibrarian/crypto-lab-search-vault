@@ -119,6 +119,7 @@ test('invalid grammar clears prior evidence and produces no plausible transcript
   await run(page, 'breach AND audit');
   const field = page.locator('#oxt-query');
   const runButton = page.locator('#oxt-run');
+  await expect(field).toHaveAccessibleDescription(/Choose two different words.*acquisition, audit, bonus/);
   for (const [input, message] of [
     ['audit OR breach', 'OR is not supported'],
     ['audit AND audit', 'must be distinct'],
@@ -127,8 +128,13 @@ test('invalid grammar clears prior evidence and produces no plausible transcript
     ['(audit) AND breach', 'Parentheses are not supported'],
   ] as const) {
     await field.fill(input);
-    await expect(field).not.toHaveAttribute('aria-invalid', 'true');
-    await expect(field).not.toHaveAttribute('aria-describedby');
+    if (input === 'audit OR breach') {
+      await expect(field).not.toHaveAttribute('aria-invalid', 'true');
+    } else {
+      await expect(field).toHaveAttribute('aria-invalid', 'true');
+      await expect(page.locator('#oxt-status')).toContainText('CHECK THE CONJUNCTION');
+      await expect(field).toHaveAccessibleDescription(new RegExp(message));
+    }
     await expect(page.locator('#oxt-status table')).toHaveCount(0);
     await expect(page.locator('#oxt-status .score-block')).toHaveCount(0);
     await runButton.press('Enter');
@@ -136,6 +142,7 @@ test('invalid grammar clears prior evidence and produces no plausible transcript
     await expect(page.locator('#oxt-status')).toContainText(message);
     await expect(field).toBeFocused();
     await expect(field).toHaveAttribute('aria-invalid', 'true');
+    await expect(field).toHaveAccessibleDescription(/Choose two different words/);
     await expect(field).toHaveAccessibleDescription(new RegExp(message));
     await expect(page.locator('#oxt-status table')).toHaveCount(0);
   }
@@ -144,9 +151,11 @@ test('invalid grammar clears prior evidence and produces no plausible transcript
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(audit.violations).toEqual([]);
 
-  await run(page, 'audit AND breach');
+  await field.fill('audit AND breach');
   await expect(field).not.toHaveAttribute('aria-invalid', 'true');
-  await expect(field).not.toHaveAttribute('aria-describedby');
+  await expect(field).toHaveAttribute('aria-describedby', 'oxt-query-hint');
+  await expect(page.locator('#oxt-status .score-block')).toHaveCount(0);
+  await runButton.press('Enter');
   await expect(page.locator('#oxt-status')).toContainText('[d02, d22]');
 });
 

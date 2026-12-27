@@ -26,6 +26,8 @@ The scheme is a single-keyword SSE construction in the Song–Wagner–Perrig (2
 
 The SSE primitives run through WebCrypto. Keys are generated per session with `crypto.getRandomValues`, held in memory, and never persisted or transmitted.
 
+In the two-keyword exercise, the search field lists the available vocabulary. After a rejected query, an edit updates the field's diagnosis until both terms are valid. Run the comparison to produce evidence for the corrected query.
+
 **The conjunctive extension.** Exhibit 7 accepts exactly two distinct indexed keywords joined by `AND`. In isolated state, the naïve route issues two real existing-SSE queries and intersects both complete posting lists at the client. The bounded OXT route chooses the lower-frequency term `s` from client-only corpus knowledge (ASCII order breaks ties), walks only its flat addressed TSet, and tests the other term `x` against a sorted exact XSet of canonical RFC 9496 ristretto255 encodings:
 
 ```text

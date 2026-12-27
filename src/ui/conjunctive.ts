@@ -1,11 +1,13 @@
 /** Exhibit 7 — executable two-keyword conjunctions with a bounded OXT core. */
 import {
   ConjunctiveQueryError,
+  parseConjunctiveQuery,
   type ConjunctiveComparison,
   type ConjunctiveLesson,
   type OxtControlPair,
   type PathOramCost,
 } from '../oxt/lesson';
+import { KEYWORDS } from '../sse/corpus';
 /*
  * ConjunctiveQueryError is a runtime import on purpose: only that error class
  * proves parsing stopped before either comparison server received a query.
@@ -25,6 +27,7 @@ export function renderConjunctive(lesson: ConjunctiveLesson): HTMLElement {
     value: 'breach AND audit',
     autocomplete: 'off',
     spellcheck: 'false',
+    'aria-describedby': 'oxt-query-hint',
   }) as HTMLInputElement;
   const runButton = el(
     'button',
@@ -66,19 +69,33 @@ export function renderConjunctive(lesson: ConjunctiveLesson): HTMLElement {
     }),
   );
 
-  queryInput.addEventListener('input', () => {
+  const clearQueryError = (): void => {
     queryInput.removeAttribute('aria-invalid');
-    queryInput.removeAttribute('aria-describedby');
+    queryInput.setAttribute('aria-describedby', 'oxt-query-hint');
     queryError.textContent = '';
+  };
+
+  const showQueryError = (title: string, message: string): void => {
+    queryError.textContent = message;
+    queryInput.setAttribute('aria-invalid', 'true');
+    queryInput.setAttribute('aria-describedby', `oxt-query-hint ${queryError.id}`);
+    status.replaceChildren(verdict('warn', '!', title, message));
+  };
+
+  queryInput.addEventListener('input', () => {
     // Retire the pending completion before changing what the field says. A
     // result derived from the old value must never reappear beside new input.
     queryGeneration += 1;
-    if (queryInFlight) {
-      // WebCrypto promises are not cancellable. Keep this control serialized
-      // until the retired operation drains so a second query cannot race it.
-      // Any server work the first query already performed remains honest
-      // persistent-transcript evidence and is named in the status below.
+    if (queryInput.hasAttribute('aria-invalid')) {
+      try {
+        parseConjunctiveQuery(queryInput.value);
+      } catch (error) {
+        if (!(error instanceof ConjunctiveQueryError)) throw error;
+        showQueryError('CHECK THE CONJUNCTION', error.message);
+        return;
+      }
     }
+    clearQueryError();
     resetQueryEvidence(
       queryInFlight
         ? 'Input changed. The retired computation may already have reached the isolated servers; wait for it to finish before running the displayed conjunction.'
@@ -105,17 +122,7 @@ export function renderConjunctive(lesson: ConjunctiveLesson): HTMLElement {
         if (generation !== queryGeneration) return;
         clear(status);
         if (error instanceof ConjunctiveQueryError) {
-          queryError.textContent = error.message;
-          queryInput.setAttribute('aria-invalid', 'true');
-          queryInput.setAttribute('aria-describedby', queryError.id);
-          status.append(
-            verdict(
-              'warn',
-              '!',
-              'QUERY REJECTED BEFORE TRANSMISSION',
-              error.message,
-            ),
-          );
+          showQueryError('QUERY REJECTED BEFORE TRANSMISSION', error.message);
           if (returnFocus && document.activeElement === runButton) queryInput.focus();
         } else {
           status.append(
@@ -168,6 +175,11 @@ export function renderConjunctive(lesson: ConjunctiveLesson): HTMLElement {
       labelled('Exactly “keyword AND keyword”', queryInput),
       runButton,
     ),
+    el('p', {
+      id: 'oxt-query-hint',
+      class: 'note',
+      text: `Choose two different words from this fixed index and join them with AND. The indexed words are ${KEYWORDS.join(', ')}.`,
+    }),
     queryError,
     status,
     el('h3', { text: 'Measure equality and intersection evidence across queries' }),
