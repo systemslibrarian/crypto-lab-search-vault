@@ -271,6 +271,10 @@ The MUSE run generates one teaching Paillier key, performs real BLS12-381 pairin
 
 [Your Keywords Know Each Other: Breaking SSE with <1% Leaked Documents](https://www.usenix.org/conference/usenixsecurity26/presentation/bian-mingyu) (Bian, Wang, Xu, Huang and Zhou, USENIX Security 2026) presents Whisper, a passive known-data attack on the access and volume patterns that starts from a leaked 0.1%–1% of the document set and densifies the resulting sparse keyword co-occurrence matrix with LLM-synthesised documents and pre-trained embeddings; the paper reports correct query recovery of 36–49% at 0.1% leakage, against 17–27% for the prior state-of-the-art attacks it measures, and above 80% on most datasets at 1%, with volume hiding having negligible effect and response padding to multiples of 500 degrading but not stopping recovery. Exhibit 4 still runs only the count attack and IKK annealing over this 24-document, 14-keyword vault with handwritten or sampled auxiliary statistics, uses no language model or embedding, and does not implement Whisper, so its recovery figures say nothing about the paper's results or about how a real corpus would fare under its attack.
 
+## Curve status · Dec 2026
+
+Reviewed **31 December 2026**. **OFFICIAL ACTION:** on 30 December 2026, ODNI, ONCD, NSA, CISA and NIST put **pairing-based cryptography** in the group to mitigate immediately, as part of the move to post-quantum cryptography. This lab computes pairings on BLS12-381, so that group includes it. The statement does not name BLS12-381, and it publishes no attack, cost, or security level. [Joint statement](https://www.nist.gov/news-events/news/2026/12/usg-follow-joint-statement-post-quantum-cryptography) · [dated notice and sources](https://github.com/systemslibrarian/crypto-lab/blob/main/docs/curve-status-2026-12.md)
+
 ## Further reading
 
 <!-- BEGIN GENERATED FURTHER READING -->
